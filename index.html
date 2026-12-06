@@ -5350,10 +5350,18 @@ return;
             '<div class="table-wrap"><table><thead><tr><th>Teslim Zamanı</th><th>Müşteri</th><th>İçerik</th><th>Toplam</th><th style="text-align:right;">İşlem</th></tr></thead><tbody>' +
             (myPreorders().map(pr => '<tr><td><b>'+esc(pr.dueAt.replace('T',' '))+'</b></td><td>'+esc(pr.customer)+'</td><td>'+esc(pr.title)+'</td><td style="color:#059669;"><b>'+fmt(pr.total)+'</b></td><td style="text-align:right;"><button type="button" class="ico-btn ok" data-pre-to-kb="'+pr.id+'">Panoya Aktar</button> <button type="button" class="ico-btn del" data-del-pre="'+pr.id+'">✕</button></td></tr>').join('') || '<tr><td colspan="5" class="empty">Ön sipariş bulunmamaktadır.</td></tr>') + '</tbody></table></div>';
         }
+        const kbHead = (colKey, dotCol, title, arr, pillCls) => {
+          const selCnt = arr.filter(o => state.selectedOrders.includes(o.code)).length;
+          const allSel = arr.length > 0 && selCnt === arr.length;
+          const left = arr.length
+            ? '<label style="display:inline-flex;align-items:center;gap:7px;cursor:pointer;user-select:none;" title="Bu sütundaki tüm siparişleri seç / kaldır"><input type="checkbox" data-sel-col="'+colKey+'"'+(allSel?' checked':'')+' /><strong><span class="kb-dot" style="background:'+dotCol+';"></span>'+title+'</strong></label>'
+            : '<strong><span class="kb-dot" style="background:'+dotCol+';"></span>'+title+'</strong>';
+          return '<div class="kb-head">' + left + '<span style="display:inline-flex;align-items:center;gap:6px;">' + (selCnt ? '<small style="font-size:11px;font-weight:700;color:var(--accent);">'+selCnt+' seçili</small>' : '') + '<span class="stock-pill '+pillCls+'">'+arr.length+'</span></span></div>';
+        };
         return banners + topNav + filterBar + '<div class="kanban">' +
-          '<div class="kb-col" data-drop-st="new"><div class="kb-head"><strong><span class="kb-dot" style="background:#10b981;"></span>Yeni Gelenler</strong><span class="stock-pill stock-ok">'+c1.length+'</span></div>'+(c1.length?c1.map(orderCardHtml).join(''):'<div class="empty">Yeni sipariş bekleniyor</div>')+'</div>' +
-          '<div class="kb-col" data-drop-st="preparing"><div class="kb-head"><strong><span class="kb-dot" style="background:#f59e0b;"></span>Hazırlanıyor</strong><span class="stock-pill stock-low">'+c2.length+'</span></div>'+(c2.length?c2.map(orderCardHtml).join(''):'<div class="empty">Hazırlanan sipariş yok</div>')+'</div>' +
-          '<div class="kb-col" data-drop-st="onway"><div class="kb-head"><strong><span class="kb-dot" style="background:#3b82f6;"></span>Kurye Yolda</strong><span class="stock-pill stock-ok">'+c3.length+'</span></div>'+(c3.length?c3.map(orderCardHtml).join(''):'<div class="empty">Yolda sipariş yok</div>')+'</div>' +
+          '<div class="kb-col" data-drop-st="new">'+kbHead('new','#10b981','Yeni Gelenler',c1,'stock-ok')+(c1.length?c1.map(orderCardHtml).join(''):'<div class="empty">Yeni sipariş bekleniyor</div>')+'</div>' +
+          '<div class="kb-col" data-drop-st="preparing">'+kbHead('preparing','#f59e0b','Hazırlanıyor',c2,'stock-low')+(c2.length?c2.map(orderCardHtml).join(''):'<div class="empty">Hazırlanan sipariş yok</div>')+'</div>' +
+          '<div class="kb-col" data-drop-st="onway">'+kbHead('onway','#3b82f6','Kurye Yolda',c3,'stock-ok')+(c3.length?c3.map(orderCardHtml).join(''):'<div class="empty">Yolda sipariş yok</div>')+'</div>' +
         '</div>';
       }
 
@@ -9140,6 +9148,16 @@ setInterval(() => { try { ledgerSync(); v29ReviewScan(); } catch (e) {} }, 60000
           const cd=e.target.getAttribute('data-sel-ord');
           if(e.target.checked){if(!state.selectedOrders.includes(cd))state.selectedOrders.push(cd);}
           else state.selectedOrders=state.selectedOrders.filter(x=>x!==cd);
+          render();
+        }
+        else if (e.target.hasAttribute('data-sel-col')){
+          const col = e.target.getAttribute('data-sel-col');
+          const codes = myOrders().filter(o => col==='new' ? o.status==='new' : (col==='preparing' ? ['accepted','preparing'].includes(o.status) : o.status==='onway')).map(o => o.code);
+          if (e.target.checked) {
+            codes.forEach(cd => { if (!state.selectedOrders.includes(cd)) state.selectedOrders.push(cd); });
+          } else {
+            state.selectedOrders = state.selectedOrders.filter(cd => !codes.includes(cd));
+          }
           render();
         }
         else if (e.target.id==='autoCourChk'){await saveStoreFields({autoCourierAssign:e.target.checked});toast('Awtomatiki kurýer atama: '+(e.target.checked?'Açyk':'Ýapyk'));}
