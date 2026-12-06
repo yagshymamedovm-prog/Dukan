@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#f4f6f9" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob: https://cdn.jsdelivr.net https://fonts.googleapis.com https://fonts.gstatic.com https://*.supabase.co https://api.qrserver.com; worker-src 'self' blob: https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; connect-src 'self' https: wss://*.supabase.co;" />
-  <title>Dukan</title>
+  <title>ŞäherMarket v30 — Online Sipariş ve Mağaza Paneli</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
@@ -702,7 +702,7 @@
         <div class="form-3"><div class="field"><label>Toptan / Özel Müşteri Fiyatı (m.)</label><input id="pmWholesale" type="number" min="0" step="0.5" placeholder="İsteğe bağlı" /></div><div class="field"><label>Koli İçi Adet</label><input id="pmCaseSize" type="number" min="1" value="12" /></div><div class="field"><label>Depo Koli Adedi</label><input id="pmCaseQty" type="number" min="0" value="0" /></div></div>
         <div class="form-4"><div class="field"><label>Hedef Raf Seviyesi</label><input id="pmParLevel" type="number" min="0" placeholder="30" /></div><div class="field"><label>Hızlı Ürün Kodu</label><input id="pmPlu" maxlength="5" placeholder="101" /></div><div class="field"><label>Arka Depo Stoğu</label><input id="pmBackStock" type="number" min="0" value="0" /></div><div class="field"><label>Etiketler (virgülle ayırın)</label><input id="pmTags" placeholder="Yeni Geldi, Yerli Üretim" /></div></div>
         <div class="form-2"><div class="field"><label>Muadil Ürünler (virgülle ayırın)</label><input id="pmAlts" placeholder="Pepsi 1L, Fanta 1L" /></div><div class="field"><label>Konsinye Ürün mü? (Satıldıkça Öde)</label><select id="pmConsign"><option value="0">Hayır (Kendi Envanterimiz)</option><option value="1">Evet (Konsinye — Tedarikçi)</option></select></div></div>
-        <div class="field"><label>Vitrin Yayın Durumu</label><select id="pmShowWeb"><option value="0">Admin Onayına Gönder (Onaylanınca Yayınlanır)</option><option value="1">Vitrinde Görünür</option></select></div>
+        <div class="field"><label>Müşteri Vitrininde Gösterilsin mi?</label><select id="pmShowWeb"><option value="1">Evet (Vitrinde Görünür)</option><option value="0">Gizle (Yalnızca Kasa)</option></select></div>
         <div class="field"><label>Adede Göre Kademeli Satış Fiyatı (örnek: 3:13, 6:11)</label><input id="pmQtyTiers" placeholder="3:13, 6:11" /></div>
         <div class="form-2"><div class="field"><label>Ek Barkodlar (virgülle ayırın)</label><input id="pmAltBarcodes" placeholder="869001..., 460002..." /></div><div class="field"><label>Sepet Başına Azami Adet Sınırı</label><input id="pmMaxQty" type="number" min="0" placeholder="Boş = Sınırsız (örnek: 2)" /></div></div>
         <div class="field"><label>Beslenme ve Alerjen Etiketleri (Helal, Acılı, Vejetaryen, Glütensiz, Şekersiz)</label><input id="pmDiet" placeholder="Helal, Acılı" /></div>
@@ -1362,7 +1362,7 @@
       const CONFIG = {
         SUPABASE_URL: 'https://zkypuqmwovjuuplirzig.supabase.co',
         SUPABASE_ANON_KEY: 'sb_publishable_Rhlt7E7dYumty3PpE6Sp6Q_AzkHOp-l',
-        CLIENT_SITE_URL: 'https://yagshymamedovm-prog.github.io/Bazar/',
+        CLIENT_SITE_URL: '',
         currency: 'm.'
       };
 
@@ -3510,7 +3510,7 @@ return;
           if (!myCoupons().some(c => c.code === code)) {
             const cp = { id: Date.now(), storeId: sid(), code, percent: camp.discountPct, minOrder: camp.minOrder, expiresAt: exp, maxUses: 500, usedCount: 0, rewardType: 'percent', active: true, platformCampaignId: campId };
             state.coupons.unshift(cp); saveJSON(K.COUPONS, state.coupons);
-            if (sb && navigator.onLine) { try { await sb.from('coupons').insert([{ store_id: sid(), code: cp.code, percent: cp.percent, min_order: cp.minOrder, expires_at: exp, max_uses: 500, active: true }]); } catch {} }
+            if (sb && navigator.onLine) await sb.from('coupons').insert([{ store_id: sid(), code: cp.code, percent: cp.percent, min_order: cp.minOrder, expires_at: exp, max_uses: 500, active: true }]).catch(() => {});
           } else {
             const cp = myCoupons().find(c => c.code === code);
             if (cp) { cp.active = true; saveJSON(K.COUPONS, state.coupons); }
@@ -3929,7 +3929,7 @@ return;
         state.orders.unshift(o);
         m.status = 'converted'; m.orderCode = o.code;
         saveJSON(K.ORDERS, state.orders); saveJSON(K.INBOX, state.omniInbox); broadcastSync();
-        if (sb && navigator.onLine) { try { await sb.from('orders').insert([{ code: o.code, store_id: o.storeId, store_name: o.storeName, status: o.status, source: o.source, order_type: o.orderType, customer_name: o.customerName, customer_phone: o.customerPhone, address: o.address, note: o.note, pay_method: o.pay, items: o.items, total: o.total, count: o.count }]); } catch {} }
+        if (sb && navigator.onLine) await sb.from('orders').insert([{ code: o.code, store_id: o.storeId, store_name: o.storeName, status: o.status, source: o.source, order_type: o.orderType, customer_name: o.customerName, customer_phone: o.customerPhone, address: o.address, note: o.note, pay_method: o.pay, items: o.items, total: o.total, count: o.count }]).catch(() => {});
         if (currentStore()?.autoPrintKitchenTicket !== false) printStationKitchenTickets(o, true);
         await logAudit('Gelen kutusu siparişe dönüştürüldü', '[' + m.channel + '] ' + o.code);
         state.orderView = 'kanban';
@@ -4857,7 +4857,7 @@ return;
           sb.from('store_sessions').select('*').eq('store_id', id)
         ]);
         if (oR.data) state.orders = oR.data.map(mapOrder);
-        if (pR.data) { const pm = Object.fromEntries(state.products.map(x=>[x.id,x])); state.products = pR.data.map(r => { const lp = pm[r.id]||{}; return { id:r.id, storeId:r.store_id, cat:r.cat||'Esasy', title:r.title, unit:r.unit||'1 sany', price:Number(r.price), oldPrice:r.old_price?Number(r.old_price):null, costPrice:Number(r.cost_price||0), stockQty:r.stock_qty!==null&&r.stock_qty!==undefined?Number(r.stock_qty):null, minStock:lp.minStock!==undefined?lp.minStock:5, aisle:lp.aisle||'', station:lp.station||'Gyzgyn Aşhana', availFrom:lp.availFrom||'', availTo:lp.availTo||'', posFavorite:!!lp.posFavorite, wholesalePrice:Number(lp.wholesalePrice||0), caseSize:Number(lp.caseSize||12), caseQty:Number(lp.caseQty||0), lots:Array.isArray(lp.lots)?lp.lots:[], parLevel:Number(lp.parLevel||0), pluCode:lp.pluCode||'', backStock:Number(lp.backStock||0), tags:Array.isArray(lp.tags)?lp.tags:[], alternates:Array.isArray(lp.alternates)?lp.alternates:[], isConsignment:!!lp.isConsignment, showOnStorefront:(r.show_on_storefront!==undefined ? r.show_on_storefront!==false : lp.showOnStorefront!==false), dealerPrice:Number(lp.dealerPrice||0), corpPrice:Number(lp.corpPrice||0), qtyTiers:lp.qtyTiers||'', altBarcodes:Array.isArray(lp.altBarcodes)?lp.altBarcodes:[], maxQtyPerOrder:Number(lp.maxQtyPerOrder||0), archived:!!lp.archived, expiryDate:r.expiry_date||'', barcode:r.barcode||'', supplierName:r.supplier_name||'', dietTags:r.diet_tags||[], isWeighted:!!r.is_weighted, isSpecialPkg:!!r.is_special_pkg, promoRule:r.promo_rule||'', flashPrice:r.flash_price?Number(r.flash_price):null, flashUntil:r.flash_until||'', sortOrder:Number(r.sort_order||0), emoji:r.emoji||'📦', inStock:r.in_stock!==false, imageUrl:r.image_url||'', options:Array.isArray(r.options)?r.options:[] }; }); }
+        if (pR.data) { const pm = Object.fromEntries(state.products.map(x=>[x.id,x])); state.products = pR.data.map(r => { const lp = pm[r.id]||{}; return { id:r.id, storeId:r.store_id, cat:r.cat||'Esasy', title:r.title, unit:r.unit||'1 sany', price:Number(r.price), oldPrice:r.old_price?Number(r.old_price):null, costPrice:Number(r.cost_price||0), stockQty:r.stock_qty!==null&&r.stock_qty!==undefined?Number(r.stock_qty):null, minStock:lp.minStock!==undefined?lp.minStock:5, aisle:lp.aisle||'', station:lp.station||'Gyzgyn Aşhana', availFrom:lp.availFrom||'', availTo:lp.availTo||'', posFavorite:!!lp.posFavorite, wholesalePrice:Number(lp.wholesalePrice||0), caseSize:Number(lp.caseSize||12), caseQty:Number(lp.caseQty||0), lots:Array.isArray(lp.lots)?lp.lots:[], parLevel:Number(lp.parLevel||0), pluCode:lp.pluCode||'', backStock:Number(lp.backStock||0), tags:Array.isArray(lp.tags)?lp.tags:[], alternates:Array.isArray(lp.alternates)?lp.alternates:[], isConsignment:!!lp.isConsignment, showOnStorefront:lp.showOnStorefront!==false, dealerPrice:Number(lp.dealerPrice||0), corpPrice:Number(lp.corpPrice||0), qtyTiers:lp.qtyTiers||'', altBarcodes:Array.isArray(lp.altBarcodes)?lp.altBarcodes:[], maxQtyPerOrder:Number(lp.maxQtyPerOrder||0), archived:!!lp.archived, expiryDate:r.expiry_date||'', barcode:r.barcode||'', supplierName:r.supplier_name||'', dietTags:r.diet_tags||[], isWeighted:!!r.is_weighted, isSpecialPkg:!!r.is_special_pkg, promoRule:r.promo_rule||'', flashPrice:r.flash_price?Number(r.flash_price):null, flashUntil:r.flash_until||'', sortOrder:Number(r.sort_order||0), emoji:r.emoji||'📦', inStock:r.in_stock!==false, imageUrl:r.image_url||'', options:Array.isArray(r.options)?r.options:[] }; }); }
         if (sR.data) {
           const prevMap = Object.fromEntries(state.stores.map(x => [x.id, x]));
           state.stores = sR.data.map(r => {
@@ -4986,7 +4986,7 @@ return;
         if (newStatus === 'delivered') { upd.delivered_at = new Date().toISOString(); }
         if (cancelReason) { o.cancelReason = cancelReason; upd.cancel_reason = cancelReason; }
         state.hasAlarm = false; saveJSON(K.ORDERS, state.orders); broadcastSync();
-        if (sb && navigator.onLine) { const rOrd = await sb.from('orders').update(upd).eq('code', code).eq('store_id', sid()); if (rOrd && rOrd.error) await sb.from('orders').update({ status:newStatus }).eq('code', code).eq('store_id', sid()); }
+        if (sb && navigator.onLine) await sb.from('orders').update(upd).eq('code', code).eq('store_id', sid());
         if ((newStatus === 'preparing' || newStatus === 'onway') && currentStore()?.autoCourierAssign && !o.courierName) {
           await assignBestCourier(o, true);
         }
@@ -8933,27 +8933,8 @@ setInterval(() => { try { ledgerSync(); v29ReviewScan(); } catch (e) {} }, 60000
             if (!pReason) { toast('Fiyat değişikliği için neden girilmesi zorunludur.'); document.getElementById('pmPriceReason')?.focus(); return; }
             await notifyManagerSensitive('Fiyat Değişikliği', data.title + ': ' + fmt(oldP) + ' → ' + fmt(data.price), pReason);
           }
-          recordPriceChange(state.products[i], state.products[i].price, data.price, state.products[i].costPrice, data.costPrice, pReason || 'Ürün düzenleme'); state.products[i] = { ...state.products[i], ...data }; }
-          if (sb&&navigator.onLine) {
-            const fullUpd = { title:data.title, price:data.price, old_price:data.oldPrice, cost_price:data.costPrice, stock_qty:data.stockQty, in_stock:data.inStock, show_on_storefront:data.showOnStorefront, expiry_date:data.expiryDate||null, barcode:data.barcode, unit:data.unit, cat:data.cat, emoji:data.emoji, flash_price:data.flashPrice, flash_until:data.flashUntil, promo_rule:data.promoRule, is_weighted:data.isWeighted, is_special_pkg:data.isSpecialPkg, diet_tags:data.dietTags, options:data.options, image_url:data.imageUrl };
-            const r1 = await sb.from('products').update(fullUpd).eq('id', pid);
-            if (r1 && r1.error) await sb.from('products').update({ title:data.title, price:data.price, stock_qty:data.stockQty, in_stock:data.inStock, show_on_storefront:data.showOnStorefront, unit:data.unit, cat:data.cat, image_url:data.imageUrl }).eq('id', pid);
-          }
-          await logAudit('Haryt üýtgedildi', data.title); }
-        else {
-          const p = { id:'p_'+Date.now(), storeId:sid(), sortOrder:0, ...data, showOnStorefront:false };
-          state.products.unshift(p);
-          if (sb&&navigator.onLine) {
-            const fullIns = { id:p.id, store_id:sid(), title:p.title, price:p.price, old_price:p.oldPrice, cost_price:p.costPrice, stock_qty:p.stockQty, in_stock:p.inStock, show_on_storefront:false, archived:false, expiry_date:p.expiryDate||null, barcode:p.barcode, unit:p.unit, cat:p.cat, emoji:p.emoji, flash_price:p.flashPrice, flash_until:p.flashUntil, promo_rule:p.promoRule, is_weighted:p.isWeighted, is_special_pkg:p.isSpecialPkg, diet_tags:p.dietTags, options:p.options, image_url:p.imageUrl };
-            const r1 = await sb.from('products').insert([fullIns]);
-            if (r1 && r1.error) {
-              const r2 = await sb.from('products').insert([{ id:p.id, store_id:sid(), title:p.title, price:p.price, stock_qty:p.stockQty, in_stock:p.inStock, show_on_storefront:false, archived:false, unit:p.unit, cat:p.cat, image_url:p.imageUrl }]);
-              if (r2 && r2.error) toast('Supabase ürün kayıt hatası: ' + r2.error.message);
-            }
-          }
-          await logAudit('Täze haryt (Admin onayı bekliyor)', p.title);
-          toast('Ürün Admin onay kuyruğuna gönderildi!');
-        }
+          recordPriceChange(state.products[i], state.products[i].price, data.price, state.products[i].costPrice, data.costPrice, pReason || 'Ürün düzenleme'); state.products[i] = { ...state.products[i], ...data }; } if (sb&&navigator.onLine) await sb.from('products').update({ title:data.title, price:data.price, old_price:data.oldPrice, cost_price:data.costPrice, stock_qty:data.stockQty, in_stock:data.inStock, expiry_date:data.expiryDate||null, barcode:data.barcode, unit:data.unit, cat:data.cat, emoji:data.emoji, flash_price:data.flashPrice, flash_until:data.flashUntil, promo_rule:data.promoRule, is_weighted:data.isWeighted, is_special_pkg:data.isSpecialPkg, diet_tags:data.dietTags, options:data.options, image_url:data.imageUrl }).eq('id', pid); await logAudit('Haryt üýtgedildi', data.title); }
+        else { const p = { id:'p_'+Date.now(), storeId:sid(), sortOrder:0, ...data }; state.products.unshift(p); if (sb&&navigator.onLine) await sb.from('products').insert([{ id:p.id, store_id:sid(), title:p.title, price:p.price, old_price:p.oldPrice, cost_price:p.costPrice, stock_qty:p.stockQty, in_stock:p.inStock, expiry_date:p.expiryDate||null, barcode:p.barcode, unit:p.unit, cat:p.cat, emoji:p.emoji, flash_price:p.flashPrice, flash_until:p.flashUntil, promo_rule:p.promoRule, is_weighted:p.isWeighted, is_special_pkg:p.isSpecialPkg, diet_tags:p.dietTags, options:p.options, image_url:p.imageUrl }]); await logAudit('Täze haryt', p.title); }
         saveJSON(K.PRODUCTS, state.products); broadcastSync(); document.getElementById('prodModal').classList.remove('open'); toast('Haryt saklandy ✓'); render();
       });
 
@@ -9126,20 +9107,7 @@ setInterval(() => { try { ledgerSync(); v29ReviewScan(); } catch (e) {} }, 60000
           if (rl.locked) { errEl.textContent = rl.msg; errEl.classList.add('show'); return; }
           if (sb && navigator.onLine) {
             const { data: authData, error } = await sb.auth.signInWithPassword({ email: clean, password: pass });
-            if (error || !authData?.user) {
-              // Admin panelinden olusturulan dukan e-posta/sifre ile dogrudan giris kontrolu
-              const { data: stRows } = await sb.from('stores').select('*').ilike('owner_email', clean);
-              const matchedSt = (stRows || []).find(s => String(s.owner_password || '') === String(pass));
-              if (matchedSt) {
-                clearLoginFails(clean);
-                state.session = { email: clean, storeId: matchedSt.id, name: matchedSt.name, serverRole: 'Eýe', directStoreAuth: true };
-                state.activeRole = 'Eýe'; state.serverAllowedTabs = null;
-                saveJSON(K.SESSION, state.session);
-                await registerSession(); await syncSupabase(); startRealtime(); render();
-                toast('Hoş geldiniz, ' + matchedSt.name); return;
-              }
-              const failRec = recordLoginFail(clean); logSecurity('Hatalı giriş', clean); errEl.textContent = failRec.lockedUntil ? '5 hatalı deneme nedeniyle hesap 5 dakika kilitlendi.' : ('E-posta adresi veya parola hatalı. Kalan deneme: ' + Math.max(0, 5 - failRec.fails)); errEl.classList.add('show'); return;
-            }
+            if (error || !authData?.user) { const failRec = recordLoginFail(clean); logSecurity('Hatalı giriş', clean); errEl.textContent = failRec.lockedUntil ? '5 hatalı deneme nedeniyle hesap 5 dakika kilitlendi.' : ('E-posta adresi veya parola hatalı. Kalan deneme: ' + Math.max(0, 5 - failRec.fails)); errEl.classList.add('show'); return; }
             const access = await resolveServerUserAccess(authData.user);
             if (!access) { await sb.auth.signOut(); errEl.textContent = 'Bu kullanıcıya tanımlı yetkili işletme bulunamadı.'; errEl.classList.add('show'); return; }
             clearLoginFails(clean);
@@ -9238,7 +9206,7 @@ setInterval(() => { try { ledgerSync(); v29ReviewScan(); } catch (e) {} }, 60000
           const edgeRes = await callEdgeGateway('create_staff_user', { email: em, password: rawP, name: nm, role: rl, pinHash });
           if (edgeRes.ok) { authCreated = true; }
           else if (sb && navigator.onLine) {
-            try { await sb.from('staff_members').insert([{ store_id: sid(), name: nm, email: em, role: rl, pass_hash: passHash, pin_hash: pinHash }]); } catch {}
+            await sb.from('staff_members').insert([{ store_id: sid(), name: nm, email: em, role: rl, pass_hash: passHash, pin_hash: pinHash }]).catch(()=>{});
           }
           const stf = { id: stfId, storeId: sid(), name: nm, email: em, role: rl, passHash, pinHash, authSynced: authCreated };
           state.staff.unshift(stf); saveJSON(K.STAFF, state.staff);
@@ -9733,7 +9701,7 @@ setInterval(() => { try { ledgerSync(); v29ReviewScan(); } catch (e) {} }, 60000
           const veh = uiConfirm('Awtoulagly kurýermi? (OK = Awtoulag, Ýatyr = Motor)') ? 'car' : 'motor';
           const c = { id:'CR-'+Date.now(), name:nm.trim(), vehicle:veh, status:'active', lat:37.9601, lng:58.3261 };
           state.couriers.push(c); saveJSON(K.COURIERS, state.couriers);
-          if (sb && navigator.onLine) { try { await sb.from('couriers').upsert([c]); } catch {} }
+          if (sb && navigator.onLine) await sb.from('couriers').upsert([c]).catch(()=>{});
           toast('🛵 Kurýer goşuldy: ' + c.name + ' ✓'); render(); return;
         }
         if (el('[data-switch-branch]')){
