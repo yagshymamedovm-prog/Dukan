@@ -517,12 +517,12 @@
     body.pos-focus .sidebar,body.pos-focus .topbar,body.pos-focus .kpi-grid,body.pos-focus .health-bar,body.pos-focus .action-board{display:none!important}
     body.pos-focus .main-area{margin-left:0!important}
     body.pos-focus .content-wrap{padding:12px 16px!important;max-width:100%!important}
-    .urgent-overlay{position:fixed;inset:0;z-index:140;background:rgba(4,7,14,.94);backdrop-filter:blur(10px);display:none;align-items:center;justify-content:center;padding:20px}
-    .urgent-overlay.open{display:flex}
-    .urgent-box{width:100%;max-width:540px;background:linear-gradient(160deg,#131e36,#0c1324);border:2.5px solid #f97316;border-radius:24px;padding:26px;text-align:center;box-shadow:0 24px 60px rgba(249,115,22,.35)}
-    .ring-wrap{position:relative;width:130px;height:130px;margin:12px auto}
-    .ring-wrap svg{transform:rotate(-90deg)}
-    .ring-txt{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;font-size:24px;color:#fb923c}
+    .urgent-overlay{position:fixed;right:20px;bottom:20px;inset:auto 20px 20px auto;z-index:140;background:transparent;backdrop-filter:none;display:none;pointer-events:none;max-width:365px;width:calc(100vw - 32px)}
+    .urgent-overlay.open{display:block}
+    .urgent-box{pointer-events:auto;width:100%;background:var(--card);color:var(--ink);border:2px solid #f97316;border-radius:16px;padding:14px 15px;text-align:left;box-shadow:0 18px 42px rgba(15,23,42,.26)}
+    .ring-wrap{position:relative;width:44px;height:44px;flex-shrink:0}
+    .ring-wrap svg{transform:rotate(-90deg);width:44px;height:44px}
+    .ring-txt{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:10.5px;color:#ea580c}
     .stamp-row{display:flex;gap:5px;flex-wrap:wrap;margin:6px 0}
     .stamp-dot{width:26px;height:26px;border-radius:8px;border:1.5px dashed var(--border-hi);display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:var(--sub)}
     .stamp-dot.on{background:rgba(16,185,129,.22);border:1.5px solid #10b981;color:#34d399}
@@ -756,6 +756,11 @@
     .pos-extra-dd>summary::-webkit-details-marker{display:none}
     .pos-extra-body{padding:0 11px 10px;border-top:1px solid var(--border);padding-top:8px;display:flex;flex-direction:column;gap:7px}
     .pos-total-box{display:flex;justify-content:space-between;align-items:baseline;padding:11px 13px;border-radius:11px;background:rgba(15,118,110,.08);border:1px solid rgba(15,118,110,.22);margin:8px 0}
+    .kpi-shell{margin-bottom:11px}
+    .kpi-head-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;padding:0 2px}
+    .kpi-head-bar .k-l{font-size:10.5px;letter-spacing:.06em}
+    .kpi-mini-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:var(--card);border:1px solid var(--border);border-radius:11px;padding:7px 12px;margin-bottom:11px;font-size:12px}
+    .kpi-mini-stats{display:flex;align-items:center;gap:12px;flex-wrap:wrap;color:var(--ink2)}
   </style>
 </head>
 <body>
@@ -1045,23 +1050,30 @@
   <!-- #11 IN-PAGE THERMAL ROLL PRINT SHEET (@media print) -->
   <div id="thermalPrintArea"></div>
 
-  <!-- #1 URGENT FULL-SCREEN NEW ORDER CARD + 3-MIN COUNTDOWN RING -->
+  <!-- #1 COMPACT NON-BLOCKING NEW ORDER FLOATING CARD -->
   <div class="urgent-overlay" id="urgentOrderModal">
     <div class="urgent-box">
-      <div style="font-size:12px;font-weight:800;color:#fb923c;letter-spacing:1.2px;">YENİ SİPARİŞ GELDİ — 3 DAKİKA İÇİNDE ONAYLAYINIZ</div>
-      <div class="ring-wrap">
-        <svg width="130" height="130" viewBox="0 0 120 120">
-          <circle cx="60" cy="60" r="52" fill="none" stroke="rgba(148,163,184,.2)" stroke-width="9"/>
-          <circle id="urgentRingArc" cx="60" cy="60" r="52" fill="none" stroke="#f97316" stroke-width="9" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="0"/>
-        </svg>
-        <div class="ring-txt"><span id="urgentRingTime">03:00</span><small style="font-size:9px;color:var(--sub);">KALAN</small></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;">
+        <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+          <div class="ring-wrap">
+            <svg width="44" height="44" viewBox="0 0 120 120">
+              <circle cx="60" cy="60" r="52" fill="none" stroke="rgba(148,163,184,.25)" stroke-width="11"/>
+              <circle id="urgentRingArc" cx="60" cy="60" r="52" fill="none" stroke="#f97316" stroke-width="11" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="0"/>
+            </svg>
+            <div class="ring-txt"><span id="urgentRingTime">03:00</span></div>
+          </div>
+          <div>
+            <div style="font-size:12.5px;font-weight:800;color:#ea580c;">Yeni Sipariş Geldi</div>
+            <div style="font-size:11px;color:var(--sub);">Onay için kalan süre</div>
+          </div>
+        </div>
+        <button type="button" class="modal-close" id="urgentCloseBtn" title="Gizle" style="width:26px;height:26px;font-size:12px;">✕</button>
       </div>
-      <div id="urgentOrderBody" style="text-align:left;background:var(--input);border:1px solid var(--border);border-radius:14px;padding:12px;margin-bottom:14px;"></div>
-      <div class="form-2">
-        <button type="button" class="btn-primary" style="margin-top:0;height:48px;font-size:15px;" id="urgentAcceptBtn">SİPARİŞİ KABUL ET</button>
-        <button type="button" class="btn-primary" style="margin-top:0;height:48px;background:var(--grad-warm);" id="urgentBusyBtn">Yoğunluk (+30 dk)</button>
+      <div id="urgentOrderBody" style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:9px 10px;margin-bottom:10px;font-size:12px;max-height:150px;overflow-y:auto;"></div>
+      <div class="form-2" style="gap:7px;">
+        <button type="button" class="btn-primary" style="margin-top:0;height:36px;font-size:12.5px;" id="urgentAcceptBtn">Kabul Et ve Hazırla</button>
+        <button type="button" class="btn-primary" style="margin-top:0;height:36px;font-size:12px;background:var(--grad-warm);" id="urgentBusyBtn">Yoğunluk (+30 dk)</button>
       </div>
-      <button type="button" class="pill-btn" style="margin-top:10px;" id="urgentCloseBtn">Daha Sonra İncele</button>
     </div>
   </div>
 
@@ -1554,7 +1566,7 @@
 
         const renderCourierPwa = () => {
           const allO = loadJSON(K.ORDERS, []);
-          const myActive = allO.filter(o => (!cStoreId || o.storeId === cStoreId) && ['accepted','preparing','onway'].includes(o.status) && (!activeCourierName || !o.courierName || o.courierName === activeCourierName));
+          const myActive = allO.filter(o => (!cStoreId || o.storeId === cStoreId) && ['preparing','onway'].includes(o.status) && (!activeCourierName || !o.courierName || o.courierName === activeCourierName));
           document.getElementById('root').innerHTML =
             '<div style="max-width:560px;margin:0 auto;padding:16px 14px 48px;">' +
               '<div class="card">' +
@@ -2249,7 +2261,7 @@ return;
       const formatOpts = opts => (Array.isArray(opts) ? opts : []).map(o => o.name + ':' + (o.price || 0) + (o.stock !== null && o.stock !== undefined ? (':' + o.stock) : '')).join('\n');
 
       const STATUS_FLOW = {
-        new:       { label:'Yeni Sipariş',         cls:'st-new',       next:'accepted',  nextLabel:'Kabul Et' },
+        new:       { label:'Yeni Sipariş',         cls:'st-new',       next:'preparing', nextLabel:'Kabul Et ve Hazırla' },
         accepted:  { label:'Onaylandı',            cls:'st-accepted',  next:'preparing', nextLabel:'Hazırlığa Al' },
         preparing: { label:'Hazırlanıyor',         cls:'st-preparing', next:'onway',     nextLabel:'Kuryeye Teslim Et' },
         onway:     { label:'Teslimatta',           cls:'st-onway',     next:'delivered', nextLabel:'Teslim Edildi' },
@@ -2290,7 +2302,7 @@ return;
         inquiries: loadJSON(K.INQUIRIES, []), abandoned: loadJSON(K.ABANDONED, []), couriers: loadJSON(K.COURIERS, []),
         sessions: loadJSON(K.SESSIONS, []),
         posCart: {}, posPay: 'cash', posOrderType: 'walkin', posSearch: '', prodSearch: '', posGivenCash: '',
-        countInputs: {}, hasAlarm: false, modalProdImg: '', setLogoImg: '', setCoverImg: '', pending2fa: null, telegramOtp: '', temp2faSecret: '', referrals: loadJSON(K.REFERRALS, []), weeklyReportReadyBanner: false, parkedCarts: loadJSON(K.PARKED, []), posDiscountPct: 0, kdsStation: 'all', priceHist: loadJSON(K.PRICE_HIST, []), cashMoves: loadJSON(K.CASH_MOVES, []), supDebts: loadJSON(K.SUP_DEBT, []), payroll: loadJSON(K.PAYROLL, {}), custNotes: loadJSON(K.CUST_NOTES, {}), teamAnns: loadJSON(K.TEAM_ANN, []), crmSegment: 'all', crmSearch: '', poDraft: [], posZReportInput: '', expReceiptImg: '', eodStep: 1, eodPhysicalCash: 0, eodCourOk: false, storeCredits: loadJSON(K.STORE_CREDITS, {}), tables: loadJSON(K.TABLES, []), preorders: loadJSON(K.PREORDERS, []), supQuotes: loadJSON(K.SUP_QUOTES, []), seasons: loadJSON(K.SEASONS, []), b2bClients: loadJSON(K.B2B, []), treasury: loadJSON(K.TREASURY, {}), taxRates: loadJSON(K.TAX_RATES, {}), expBudgets: loadJSON(K.EXP_BUDGETS, {}), roster: loadJSON(K.ROSTER, {}), assets: loadJSON(K.ASSETS, []), autoRules: loadJSON(K.AUTO_RULES, []), compensations: loadJSON(K.COMPS, []), posWholesale: false, posUseStoreCredit: false, posScaleItems: [], activeTableId: null, deadDays: 30, finSubTab: 'overview', giftCards: loadJSON(K.GIFTCARDS, []), bundles: loadJSON(K.BUNDLES, []), supScores: loadJSON(K.SUP_SCORES, []), rmas: loadJSON(K.RMAS, []), internalUse: loadJSON(K.INTERNAL_USE, []), partners: loadJSON(K.PARTNERS, []), secLogs: loadJSON(K.SEC_LOGS, []), smsTpls: loadJSON(K.SMS_TPLS, []), uiDensity: localStorage.getItem(K.UI_DENSITY) || 'normal', terminalId: localStorage.getItem(K.TERMINAL) || 'Kasa 1', selectedOrders: [], posGiftCode: '', posGiftApplied: null, phoneOrderDraft: [], prodTagFilter: '', prodRowActs: loadJSON('sm_prod_row_acts_v1', ['web','edit']), cycleCountMode: false, sandboxMode: false, _realSnapshot: null, simMargin: 35, simDisc: 15, cmpFromA: '', cmpToA: '', cmpFromB: '', cmpToB: '', posCustomerPhoneLive: '', subs: loadJSON(K.SUBS, []), smsJournal: loadJSON(K.SMS_LOG, []), rolePerms: loadJSON(K.ROLE_PERMS, {}), lastSyncAt: localStorage.getItem(K.LAST_SYNC) || '', stockConflicts: loadJSON(K.CONFLICTS, []), posFullscreen: false, posLastAddedId: '', posLineDiscounts: {}, posPrepaidAmt: '', countAisle: 'all', countBlind: true, countLockPos: false, sktTab: '3', wastePhotoImg: '', eodBlindRevealed: false, urgentOrderCode: null, urgentSecLeft: 180, workOrders: loadJSON(K.WORKORDERS, []), serials: loadJSON(K.SERIALS, []), checks: loadJSON(K.CHECKS, []), zArchive: loadJSON(K.ZARCHIVE, {}), invSeq: loadJSON(K.INVSEQ, {}), budgetTargets: loadJSON(K.BUDGET_T, {}), fuelLogs: loadJSON(K.FUEL, []), custBdays: loadJSON(K.BDAYS, {}), staffDocs: loadJSON(K.STAFFDOCS, []), lostFound: loadJSON(K.LOSTFOUND, []), neighborCps: loadJSON(K.NEIGHBORS, []), custDemands: loadJSON(K.DEMANDS, []), hotkeys: loadJSON(K.HOTKEYS, { pos:'F1', prod:'F2', ord:'F3', kds:'F4' }), lastPosSale: null, posAddBag: false, posBagEditOpen: false, sharedExpAmt: '', sharedExpLabel: 'Umumy Reklama / Kireý', lang: (['tr','ru','tk'].includes(localStorage.getItem(K.LANG)) ? localStorage.getItem(K.LANG) : 'tr'), theme: localStorage.getItem(K.THEME) || 'light', muted: localStorage.getItem(K.MUTED) === '1', lastBackupAt: Number(localStorage.getItem(K.LAST_BACKUP) || 0), idbStatus: 'Barlanýar...', reservations: loadJSON(K.RESERVATIONS, []), tipPool: loadJSON(K.TIPS, []), schedPromos: loadJSON(K.SCHED_PROMOS, []), compLog: loadJSON(K.COMP_LOG, []), posPriceTier: 'retail', posFreeItems: {}, posServicePct: 0, posTipAmt: '', smsCampSeg: 'VIP', smsCampText: 'Salam {name}! {store} dükanynda size ýörite -15% arzanladyş bar!', smsParsedDraft: null, camTarget: 'pos', denomTarget: 'eod', stickyNotes: loadJSON(K.STICKY, []), undoSnap: loadJSON(K.UNDO_SNAP, null), waitlist: loadJSON(K.WAITLIST, []), holidays: loadJSON(K.HOLIDAYS, []), kpiSlots: loadJSON(K.KPI_PREF, ['orders7d','dailyGoal','activeOrders','offlineQ']), soundVol: Number(localStorage.getItem(K.SOUND_VOL) ?? 80), excelEditMode: false, tableSplitSel: [], escPosConn: 'Birikdirilmedik', stockHolds: loadJSON(K.HOLDS, []), lockedMonths: loadJSON(K.LOCKED_MONTHS, {}), shiftReqs: loadJSON(K.SHIFT_REQS, []), npsScores: loadJSON(K.NPS, []), posCustomItems: [], households: loadJSON(K.HOUSEHOLDS, []), poHistory: loadJSON(K.PO_HIST, []), priceLabelQueue: loadJSON(K.LABEL_Q, []), branchTransfers: loadJSON(K.TRANSFERS, []), custAddresses: loadJSON(K.ADDR_BOOK, {}), refundLogs: loadJSON(K.REFUND_LOGS, []), bizEvents: loadJSON(K.BIZ_EVENTS, []), showArchivedProds: false, revCost: 20, revVat: 10, revComm: 7, revPack: 2, revMargin: 25, anaSubTab: 'sales', crmSubTab: 'list', teamSubTab: 'staff', cpSubTab: 'coupons', hideKpiStrip: false, kdsHistory: loadJSON(K.KDS_HIST, []), tableViewMode: 'floorplan', supHistProdId: '', rfmFilter: 'all', quotes: loadJSON(K.QUOTES, []), quoteDraftItems: [], contractPrices: loadJSON(K.CONTRACTS, []), callbacks: loadJSON(K.CALLBACKS, []), formalPos: loadJSON(K.FORMAL_POS, []), fpoDraftLines: [], temp2faQrUri: '', twofaSetupPending: false, serverAllowedTabs: null, pendingDeviceVerify: null, notifs: loadJSON(K.NOTIFS, []), errLogs: loadJSON(K.ERR_LOG, []), kvkkReqs: loadJSON(K.KVKK_REQS, []), prodPage: 1, prodPageSize: 50, ordPage: 1, ordPageSize: 40, ordSearch: '', serverProdTotal: null, serverOrdTotal: null, omniInbox: loadJSON(K.INBOX, []), inboxFilter: 'all', selectedProdIds: [], posNote: '', polyZoneIdx: -1, polyDraftPts: [], joinedPlatCamps: loadJSON(K.PLAT_CAMPS, {}), platformCampaigns: [], simpleMode: localStorage.getItem(K.SIMPLE_MODE) !== '0', onbDismissed: localStorage.getItem(K.ONB_DISMISS) === '1', onbStep: 1, highContrast: localStorage.getItem(K.HIGH_CONTRAST) === '1', posTouchLarge: localStorage.getItem(K.POS_TOUCH_LG) === '1', feedbacks: loadJSON(K.FEEDBACK, []), helpTab: 'tips', seenChangelogVer: localStorage.getItem(K.SEEN_CHANGELOG) || '', ctxTipsHidden: loadJSON(K.TIPS_OFF, {})
+        countInputs: {}, hasAlarm: false, modalProdImg: '', setLogoImg: '', setCoverImg: '', pending2fa: null, telegramOtp: '', temp2faSecret: '', referrals: loadJSON(K.REFERRALS, []), weeklyReportReadyBanner: false, parkedCarts: loadJSON(K.PARKED, []), posDiscountPct: 0, kdsStation: 'all', priceHist: loadJSON(K.PRICE_HIST, []), cashMoves: loadJSON(K.CASH_MOVES, []), supDebts: loadJSON(K.SUP_DEBT, []), payroll: loadJSON(K.PAYROLL, {}), custNotes: loadJSON(K.CUST_NOTES, {}), teamAnns: loadJSON(K.TEAM_ANN, []), crmSegment: 'all', crmSearch: '', poDraft: [], posZReportInput: '', expReceiptImg: '', eodStep: 1, eodPhysicalCash: 0, eodCourOk: false, storeCredits: loadJSON(K.STORE_CREDITS, {}), tables: loadJSON(K.TABLES, []), preorders: loadJSON(K.PREORDERS, []), supQuotes: loadJSON(K.SUP_QUOTES, []), seasons: loadJSON(K.SEASONS, []), b2bClients: loadJSON(K.B2B, []), treasury: loadJSON(K.TREASURY, {}), taxRates: loadJSON(K.TAX_RATES, {}), expBudgets: loadJSON(K.EXP_BUDGETS, {}), roster: loadJSON(K.ROSTER, {}), assets: loadJSON(K.ASSETS, []), autoRules: loadJSON(K.AUTO_RULES, []), compensations: loadJSON(K.COMPS, []), posWholesale: false, posUseStoreCredit: false, posScaleItems: [], activeTableId: null, deadDays: 30, finSubTab: 'overview', giftCards: loadJSON(K.GIFTCARDS, []), bundles: loadJSON(K.BUNDLES, []), supScores: loadJSON(K.SUP_SCORES, []), rmas: loadJSON(K.RMAS, []), internalUse: loadJSON(K.INTERNAL_USE, []), partners: loadJSON(K.PARTNERS, []), secLogs: loadJSON(K.SEC_LOGS, []), smsTpls: loadJSON(K.SMS_TPLS, []), uiDensity: localStorage.getItem(K.UI_DENSITY) || 'normal', terminalId: localStorage.getItem(K.TERMINAL) || 'Kasa 1', selectedOrders: [], posGiftCode: '', posGiftApplied: null, phoneOrderDraft: [], prodTagFilter: '', prodRowActs: loadJSON('sm_prod_row_acts_v1', ['web','edit']), cycleCountMode: false, sandboxMode: false, _realSnapshot: null, simMargin: 35, simDisc: 15, cmpFromA: '', cmpToA: '', cmpFromB: '', cmpToB: '', posCustomerPhoneLive: '', subs: loadJSON(K.SUBS, []), smsJournal: loadJSON(K.SMS_LOG, []), rolePerms: loadJSON(K.ROLE_PERMS, {}), lastSyncAt: localStorage.getItem(K.LAST_SYNC) || '', stockConflicts: loadJSON(K.CONFLICTS, []), posFullscreen: false, posLastAddedId: '', posLineDiscounts: {}, posPrepaidAmt: '', countAisle: 'all', countBlind: true, countLockPos: false, sktTab: '3', wastePhotoImg: '', eodBlindRevealed: false, urgentOrderCode: null, urgentSecLeft: 180, workOrders: loadJSON(K.WORKORDERS, []), serials: loadJSON(K.SERIALS, []), checks: loadJSON(K.CHECKS, []), zArchive: loadJSON(K.ZARCHIVE, {}), invSeq: loadJSON(K.INVSEQ, {}), budgetTargets: loadJSON(K.BUDGET_T, {}), fuelLogs: loadJSON(K.FUEL, []), custBdays: loadJSON(K.BDAYS, {}), staffDocs: loadJSON(K.STAFFDOCS, []), lostFound: loadJSON(K.LOSTFOUND, []), neighborCps: loadJSON(K.NEIGHBORS, []), custDemands: loadJSON(K.DEMANDS, []), hotkeys: loadJSON(K.HOTKEYS, { pos:'F1', prod:'F2', ord:'F3', kds:'F4' }), lastPosSale: null, posAddBag: false, posBagEditOpen: false, sharedExpAmt: '', sharedExpLabel: 'Umumy Reklama / Kireý', lang: (['tr','ru','tk'].includes(localStorage.getItem(K.LANG)) ? localStorage.getItem(K.LANG) : 'tr'), theme: localStorage.getItem(K.THEME) || 'light', muted: localStorage.getItem(K.MUTED) === '1', lastBackupAt: Number(localStorage.getItem(K.LAST_BACKUP) || 0), idbStatus: 'Barlanýar...', reservations: loadJSON(K.RESERVATIONS, []), tipPool: loadJSON(K.TIPS, []), schedPromos: loadJSON(K.SCHED_PROMOS, []), compLog: loadJSON(K.COMP_LOG, []), posPriceTier: 'retail', posFreeItems: {}, posServicePct: 0, posTipAmt: '', smsCampSeg: 'VIP', smsCampText: 'Salam {name}! {store} dükanynda size ýörite -15% arzanladyş bar!', smsParsedDraft: null, camTarget: 'pos', denomTarget: 'eod', stickyNotes: loadJSON(K.STICKY, []), undoSnap: loadJSON(K.UNDO_SNAP, null), waitlist: loadJSON(K.WAITLIST, []), holidays: loadJSON(K.HOLIDAYS, []), kpiSlots: loadJSON(K.KPI_PREF, ['orders7d','dailyGoal','activeOrders','offlineQ']), soundVol: Number(localStorage.getItem(K.SOUND_VOL) ?? 80), excelEditMode: false, tableSplitSel: [], escPosConn: 'Birikdirilmedik', stockHolds: loadJSON(K.HOLDS, []), lockedMonths: loadJSON(K.LOCKED_MONTHS, {}), shiftReqs: loadJSON(K.SHIFT_REQS, []), npsScores: loadJSON(K.NPS, []), posCustomItems: [], households: loadJSON(K.HOUSEHOLDS, []), poHistory: loadJSON(K.PO_HIST, []), priceLabelQueue: loadJSON(K.LABEL_Q, []), branchTransfers: loadJSON(K.TRANSFERS, []), custAddresses: loadJSON(K.ADDR_BOOK, {}), refundLogs: loadJSON(K.REFUND_LOGS, []), bizEvents: loadJSON(K.BIZ_EVENTS, []), showArchivedProds: false, revCost: 20, revVat: 10, revComm: 7, revPack: 2, revMargin: 25, anaSubTab: 'sales', crmSubTab: 'list', teamSubTab: 'staff', cpSubTab: 'coupons', kpiMode: localStorage.getItem('sm_kpi_mode_v1') || 'open', hideKpiStrip: localStorage.getItem('sm_kpi_mode_v1') === 'hidden', kdsHistory: loadJSON(K.KDS_HIST, []), tableViewMode: 'floorplan', supHistProdId: '', rfmFilter: 'all', quotes: loadJSON(K.QUOTES, []), quoteDraftItems: [], contractPrices: loadJSON(K.CONTRACTS, []), callbacks: loadJSON(K.CALLBACKS, []), formalPos: loadJSON(K.FORMAL_POS, []), fpoDraftLines: [], temp2faQrUri: '', twofaSetupPending: false, serverAllowedTabs: null, pendingDeviceVerify: null, notifs: loadJSON(K.NOTIFS, []), errLogs: loadJSON(K.ERR_LOG, []), kvkkReqs: loadJSON(K.KVKK_REQS, []), prodPage: 1, prodPageSize: 50, ordPage: 1, ordPageSize: 40, ordSearch: '', serverProdTotal: null, serverOrdTotal: null, omniInbox: loadJSON(K.INBOX, []), inboxFilter: 'all', selectedProdIds: [], posNote: '', polyZoneIdx: -1, polyDraftPts: [], joinedPlatCamps: loadJSON(K.PLAT_CAMPS, {}), platformCampaigns: [], simpleMode: localStorage.getItem(K.SIMPLE_MODE) !== '0', onbDismissed: localStorage.getItem(K.ONB_DISMISS) === '1', onbStep: 1, highContrast: localStorage.getItem(K.HIGH_CONTRAST) === '1', posTouchLarge: localStorage.getItem(K.POS_TOUCH_LG) === '1', feedbacks: loadJSON(K.FEEDBACK, []), helpTab: 'tips', seenChangelogVer: localStorage.getItem(K.SEEN_CHANGELOG) || '', ctxTipsHidden: loadJSON(K.TIPS_OFF, {})
       };
 
       function reloadLocal() {
@@ -4174,7 +4186,7 @@ return;
         if (!order || !st || st.autoCustNotify === false) return;
         const statusTexts = {
           accepted: 'Siparişiniz (#' + order.code + ') ' + st.name + ' tarafından onaylandı.',
-          preparing: 'Siparişiniz (#' + order.code + ') hazırlanıyor.',
+          preparing: 'Siparişiniz (#' + order.code + ') onaylandı ve hazırlanmaya başlandı.',
           onway: 'Siparişiniz (#' + order.code + ') kuryeye teslim edildi ve yola çıktı.' + (order.deliveryPin ? (' Teslimat PIN: ' + order.deliveryPin) : ''),
           delivered: 'Siparişiniz (#' + order.code + ') teslim edildi. ' + st.name + ' olarak teşekkür ederiz.',
           cancelled: 'Siparişiniz (#' + order.code + ') iptal edildi. Neden: ' + (order.cancelReason || 'İşletme bildirimi')
@@ -5071,7 +5083,7 @@ return;
             }
             const st = currentStore();
             if (st && st.autoAccept && o.status === 'new') {
-              await updateOrderStatus(o.code, 'accepted'); playAlarm(); toast('⚡ Awtomatiki kabul: ' + o.code); if (st.autoPrintKitchenTicket !== false) printStationKitchenTickets(o, true); else printReceipt(o.code, false);
+              await updateOrderStatus(o.code, 'preparing'); playAlarm(); toast('Otomatik kabul ve hazırlık: ' + o.code); if (st.autoPrintKitchenTicket !== false) printStationKitchenTickets(o, true); else printReceipt(o.code, false);
             } else {
               state.hasAlarm = true; playEventSound('urgent'); toast('🔔 TÄZE SARGYT GELDI: ' + o.code); if (st?.autoPrintKitchenTicket !== false) printStationKitchenTickets(o, true); openUrgentOrderCard(o);
               if (Notification.permission === 'granted') new Notification('ŞäherMarket — Täze sargyt!', { body: o.code + ' • ' + fmt(o.total) });
@@ -5119,15 +5131,30 @@ return;
         o.status = newStatus;
         const upd = { status:newStatus };
         if (newStatus === 'accepted') { o.acceptedAt = Date.now(); upd.accepted_at = new Date().toISOString(); }
-        if (newStatus === 'preparing') { o.preparingAt = Date.now(); }
+        if (newStatus === 'preparing') {
+          if (!o.acceptedAt) { o.acceptedAt = Date.now(); upd.accepted_at = new Date().toISOString(); }
+          o.preparingAt = Date.now();
+        }
         if (newStatus === 'unreachable') { o.unreachableAt = Date.now(); }
         if (newStatus === 'onway') { o.readyAt = Date.now(); upd.ready_at = new Date().toISOString(); playEventSound('courier_ready'); }
-        if (newStatus === 'delivered') { upd.delivered_at = new Date().toISOString(); }
+        if (newStatus === 'delivered') { o.deliveredAt = Date.now(); upd.delivered_at = new Date().toISOString(); }
         if (cancelReason) { o.cancelReason = cancelReason; upd.cancel_reason = cancelReason; }
-        state.hasAlarm = false; saveJSON(K.ORDERS, state.orders); broadcastSync();
+        state.hasAlarm = false;
+        state.selectedOrders = state.selectedOrders.filter(x => x !== code);
+        saveJSON(K.ORDERS, state.orders); broadcastSync();
         if (sb && navigator.onLine) { const rOrd = await sb.from('orders').update(upd).eq('code', code).eq('store_id', sid()); if (rOrd && rOrd.error) await sb.from('orders').update({ status:newStatus }).eq('code', code).eq('store_id', sid()); }
-        if ((newStatus === 'preparing' || newStatus === 'onway') && currentStore()?.autoCourierAssign && !o.courierName) {
-          await assignBestCourier(o, true);
+        if (newStatus === 'preparing' && o.orderType !== 'takeaway' && !o.tableNo) {
+          if (currentStore()?.autoCourierAssign && !o.courierName) await assignBestCourier(o, true);
+          if (!o.courierNotifiedAt) {
+            o.courierNotifiedAt = Date.now();
+            saveJSON(K.ORDERS, state.orders);
+            callEdgeGateway('notify_courier_pickup', {
+              orderCode: o.code, storeName: currentStore()?.name || '', address: o.address || '',
+              total: o.total, courierName: o.courierName || '', courierScope: o.courierScope || 'sarga'
+            }).catch(() => {});
+            try { bc && bc.postMessage({ type:'courier_pickup', code:o.code, ts:Date.now() }); } catch {}
+            await logAudit('Kuryeye bildirim gitti', '#' + o.code + ' hazırlanıyor — teslimat çağrısı açıldı');
+          }
         }
         if (newStatus === 'delivered') {
           await checkLoyaltyReward(o);
@@ -5200,10 +5227,15 @@ return;
           (isDelayed15 ? '<button type="button" class="act-btn cancel" style="width:100%;" data-apology="'+esc(o.code)+'" data-ico-done="1">15+ dk Gecikti — Özür SMS + Telafi Kuponu Gönder</button>' : '') +
 
           '<div class="oc-actions">' +
-            (sm.next ? '<button type="button" class="act-btn next" data-next-code="'+esc(o.code)+'" data-next-st="'+sm.next+'">' + sm.nextLabel + '</button>' : '') +
+            (o.status==='onway' && o.orderType!=='takeaway'
+              ? '<span class="stock-pill stock-ok" style="flex:1;text-align:center;padding:8px 6px;font-size:11.5px;">Kuryede • Teslimat Bekleniyor</span>'
+              : (o.status==='preparing' && o.orderType==='takeaway'
+                ? '<button type="button" class="act-btn next" data-next-code="'+esc(o.code)+'" data-next-st="delivered">Teslim Edildi (Gel-Al)</button>'
+                : (sm.next ? '<button type="button" class="act-btn next" data-next-code="'+esc(o.code)+'" data-next-st="'+sm.next+'">' + sm.nextLabel + '</button>' : ''))) +
             (o.status==='delivered' ? '<a class="act-btn next" style="background:#0284c7;" data-ico-done="1" href="'+smsHref(o.customerPhone,'Siparişinizden memnun kaldınız mı? '+currentStore().name+' için Sarga üzerinden değerlendirme yapabilirsiniz.')+'">Puan İste (SMS)</a>' : '') +
             '<button type="button" class="act-btn soft" data-print-roll="'+esc(o.code)+'" data-ico-done="1" title="58/80mm Termal Fiş">'+icoRoll+' Fiş</button>' +
             '<details class="more-dd"><summary title="Diğer işlemler"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></summary><div class="more-dd-panel">' +
+              (o.status==='onway' && o.orderType!=='takeaway' ? '<button type="button" class="more-dd-item" style="color:#059669;font-weight:700;" data-next-code="'+esc(o.code)+'" data-next-st="delivered">Teslim Edildi (Manuel Onayla)</button><div class="more-dd-sep"></div>' : '') +
               (adminAllows('kitchen_ticket') ? '<button type="button" class="more-dd-item" data-print-kds="'+esc(o.code)+'">Mutfak Fişi Yazdır</button>' : '') +
               '<button type="button" class="more-dd-item" data-invoice="'+esc(o.code)+'">PDF Fatura</button>' +
               '<button type="button" class="more-dd-item" data-open-sms="'+esc(o.code)+'">Hazır SMS Gönder</button>' +
@@ -5239,14 +5271,28 @@ return;
           '<button type="button" class="pill-btn primary" id="openPhoneOrdBtn">+ Yeni Sipariş</button>' +
         '</div>';
 
+        const ordPageSize = Math.max(1, Number(state.ordPageSize || 40));
+        const ordTotalCnt = Math.max(orders.length, Number(state.serverOrdTotal || 0));
+        const ordTotalPages = Math.max(1, Math.ceil(ordTotalCnt / ordPageSize));
+        if (state.ordPage > ordTotalPages) state.ordPage = ordTotalPages;
+        const ordPagerHtml = ordTotalPages > 1
+          ? '<button type="button" class="ico-btn" id="ordPrevPageBtn" style="height:32px;"'+(state.ordPage<=1?' disabled':'')+'>◀</button>' +
+            '<span style="font-size:11.5px;color:var(--sub);font-weight:700;">S.'+state.ordPage+' / '+ordTotalPages+'</span>' +
+            '<button type="button" class="ico-btn" id="ordNextPageBtn" style="height:32px;"'+(state.ordPage>=ordTotalPages?' disabled':'')+'>▶</button>'
+          : '';
         const filterBar = '<div class="ux-filterbar">' +
           '<div class="ux-filterbar-grp">' +
             '<input id="ordSrvSearchInp" class="search-inp" style="min-width:190px;padding:6px 10px;" placeholder="Sipariş no, müşteri veya tel ara..." value="'+esc(state.ordSearch)+'" />' +
             '<button type="button" class="ico-btn edit" id="srvOrdSearchBtn" style="height:32px;">Ara</button>' +
-            '<button type="button" class="ico-btn" id="ordPrevPageBtn" style="height:32px;"'+(state.ordPage<=1?' disabled':'')+'>◀</button>' +
-            '<span style="font-size:11.5px;color:var(--sub);font-weight:700;">S.'+state.ordPage+(state.serverOrdTotal!==null?' / '+state.serverOrdTotal:'')+'</span>' +
-            '<button type="button" class="ico-btn" id="ordNextPageBtn" style="height:32px;">▶</button>' +
-            (state.selectedOrders.length?'<button type="button" class="pill-btn busy" id="bulkPrintBtn">Seçilileri Yazdır ('+state.selectedOrders.length+')</button>':'') +
+            ordPagerHtml +
+            (state.selectedOrders.length ? '<details class="ui-dd"><summary class="pill-btn primary">Seçili ('+state.selectedOrders.length+') ▾</summary><div class="ui-dd-panel left" style="min-width:215px;">' +
+              '<div class="ui-dd-lbl">Toplu Durum Değiştir</div>' +
+              '<button type="button" class="pill-btn open" data-bulk-ord-st="preparing">Toplu Kabul Et ve Hazırla</button>' +
+              '<button type="button" class="pill-btn primary" data-bulk-ord-st="onway">Toplu Kuryeye Teslim Et</button>' +
+              '<div class="ui-dd-lbl">Yazdır & Seçim</div>' +
+              '<button type="button" class="pill-btn" id="bulkPrintBtn">Toplu Fiş Yazdır ('+state.selectedOrders.length+')</button>' +
+              '<button type="button" class="pill-btn closed" id="clearOrdSelBtn">Seçimi Temizle</button>' +
+            '</div></details>' : '') +
           '</div>' +
           '<div class="ux-filterbar-grp">' +
             (hrCap>0?'<span class="stock-pill '+(hrCnt>=hrCap?'stock-out':'stock-ok')+'">Saatlik: '+hrCnt+'/'+hrCap+'</span>':'') +
@@ -5277,12 +5323,17 @@ return;
             (storeCouriers.length ? storeCouriers.map(c => { const sc = c.schedule || { enabled:false, from:'09:00', to:'22:00', days:['mon','tue','wed','thu','fri','sat','sun'] }; const onNow = isCourierOnShift(c); return '<div class="z-row" style="flex-wrap:wrap;gap:6px;"><div><b>'+esc(c.name)+'</b> <span class="stock-pill stock-ok">Dükkan Kuryesi</span> <span class="stock-pill '+(onNow?'stock-ok':'stock-out')+'">'+(onNow?'Nöbette':'Nöbet Dışı')+'</span><div style="font-size:11px;color:var(--sub);">'+(c.phone?'Tel: '+esc(c.phone)+' • ':'')+'Araç: '+esc(c.vehicle||'motor')+(c.plate?' • Plaka: '+esc(c.plate):'')+(c.note?' • '+esc(c.note):'')+'</div></div><span style="display:flex;gap:5px;align-items:center;flex-wrap:wrap;"><input type="time" value="'+esc(sc.from||'09:00')+'" data-csch-from="'+esc(c.id)+'" class="search-inp" style="min-width:0;width:96px;padding:4px;" /><input type="time" value="'+esc(sc.to||'22:00')+'" data-csch-to="'+esc(c.id)+'" class="search-inp" style="min-width:0;width:96px;padding:4px;" /><button type="button" class="ico-btn '+(sc.enabled?'ok':'')+'" data-csch-tog="'+esc(c.id)+'">'+(sc.enabled?'Takvim Açık':'Takvimi Aç')+'</button><button type="button" class="ico-btn del" data-del-store-cour="'+esc(c.id)+'">Sil</button></span></div>'; }).join('') : '<div class="empty" style="padding:12px;">Henüz işletmeye ait dükkan kuryesi eklenmemiş.</div>') + '</div>';
         }
         if (state.orderView === 'slots') {
-          const slots = getStoreSlots();
-          return banners + topNav + '<div class="card"><div class="card-head"><div class="card-title">Teslimat Slotu Kapasitesi</div><span class="k-s">Dolan slot Sarga vitrininde otomatik kapanır</span></div>' +
-            '<form id="addSlotForm" class="form-3" style="margin-bottom:12px;"><input id="slLbl" required placeholder="18:00–19:00" class="search-inp" style="min-width:0;" /><input id="slMax" type="number" min="1" value="6" required placeholder="Maks. sipariş" class="search-inp" style="min-width:0;" /><button type="submit" class="btn-primary" style="margin-top:0;height:38px;">+ Slot Ekle</button></form>' +
-            '<div class="table-wrap"><table><thead><tr><th>Zaman Dilimi</th><th>Bugünkü Sipariş / Sınır</th><th>Durum (Sarga)</th><th style="text-align:right;">Sil</th></tr></thead><tbody>' +
-            slots.map((sl,i) => { const cnt = countOrdersInSlot(sl.label), full = cnt >= Number(sl.max||1); return '<tr><td><b>'+esc(sl.label)+'</b></td><td><b>'+cnt+' / '+sl.max+'</b></td><td><span class="stock-pill '+(full?'stock-out':'stock-ok')+'">'+(full?'DOLU — KAPALI':'Açık ('+(sl.max-cnt)+' yer var)')+'</span></td><td style="text-align:right;"><button type="button" class="ico-btn del" data-del-slot="'+i+'">✕</button></td></tr>'; }).join('') +
-            '</tbody></table></div></div>';
+          const slots = getStoreSlots(), slotsOn = st.slotsEnabled !== false;
+          return banners + topNav + '<div class="card">' +
+            '<div class="card-head"><div><div class="card-title">Teslimat Slotu Kapasitesi</div><div class="k-s">'+(slotsOn?'Dolan saat dilimi Sarga vitrininde otomatik kapanır.':'Slot sınırı kapalı — müşteriler saat kısıtı olmadan sipariş verebilir.')+'</div></div>' +
+            '<label style="display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:700;cursor:pointer;"><span>'+(slotsOn?'Slot Sınırı Açık':'Slot Sınırı Kapalı')+'</span><label class="switch"><input type="checkbox" id="slotsEnabledChk"'+(slotsOn?' checked':'')+' /><span class="slider"></span></label></label></div>' +
+            (slotsOn
+              ? '<form id="addSlotForm" class="form-3" style="margin-bottom:12px;"><input id="slLbl" required placeholder="18:00–19:00" class="search-inp" style="min-width:0;" /><input id="slMax" type="number" min="1" value="6" required placeholder="Maks. sipariş" class="search-inp" style="min-width:0;" /><button type="submit" class="btn-primary" style="margin-top:0;height:38px;">+ Slot Ekle</button></form>' +
+                '<div class="table-wrap"><table><thead><tr><th>Zaman Dilimi</th><th>Bugünkü Sipariş / Sınır</th><th>Durum (Sarga)</th><th style="text-align:right;">İşlem</th></tr></thead><tbody>' +
+                (slots.length ? slots.map((sl,i) => { const cnt = countOrdersInSlot(sl.label), full = cnt >= Number(sl.max||1); return '<tr><td><b>'+esc(sl.label)+'</b></td><td><b>'+cnt+' / '+sl.max+'</b></td><td><span class="stock-pill '+(full?'stock-out':'stock-ok')+'">'+(full?'DOLU — KAPALI':'Açık ('+(sl.max-cnt)+' yer var)')+'</span></td><td style="text-align:right;"><button type="button" class="ico-btn del" data-del-slot="'+i+'">Sil</button></td></tr>'; }).join('') : '<tr><td colspan="4" class="empty">Henüz teslimat slotu eklenmedi.</td></tr>') +
+                '</tbody></table></div>'
+              : '<div class="empty" style="padding:26px;">Teslimat slotu kapasite sınırı şu an kapalı. Saatlik sipariş limiti uygulamak isterseniz sağ üstten açabilirsiniz.</div>') +
+          '</div>';
         }
         if (state.orderView === 'subs') {
           const todayStr = new Date().toISOString().slice(0,10);
@@ -5506,6 +5557,11 @@ return;
           const allTags = [...new Set(products.flatMap(p => p.tags || []))];
           const q = state.prodSearch.trim().toLowerCase();
           const list = products.filter(p => (state.showArchivedProds ? !!p.archived : !p.archived) && (!q || (p.title+' '+(p.barcode||'')+' '+(p.altBarcodes||[]).join(' ')+' '+(p.pluCode||'')+' '+(p.aisle||'')).toLowerCase().includes(q)) && (!state.prodTagFilter || (p.tags||[]).includes(state.prodTagFilter)));
+          const prodPageSize = Math.max(1, Number(state.prodPageSize || 50));
+          const prodTotalCnt = (q || state.prodTagFilter || state.showArchivedProds) ? list.length : Math.max(list.length, Number(state.serverProdTotal || 0));
+          const prodTotalPages = Math.max(1, Math.ceil(prodTotalCnt / prodPageSize));
+          if (state.prodPage > prodTotalPages) state.prodPage = prodTotalPages;
+          const pagedList = list.length > prodPageSize ? list.slice((state.prodPage - 1) * prodPageSize, state.prodPage * prodPageSize) : list;
           const showPosFav = feat('pos');
           sub = (soonExp.length?'<div class="card" style="background:rgba(239,68,68,.09);border-color:rgba(239,68,68,.35);padding:9px 13px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;"><span><b>SKT Uyarısı:</b> '+soonExp.map(x=>esc(x.title)+' ('+x.expiryDate+')').join(', ')+'</span><button type="button" class="ico-btn warn" id="discountExpBtn">-%25 İndirim Uygula</button></div>':'') +
             (lowMar.length?'<div class="card" style="background:rgba(245,158,11,.09);border-color:rgba(245,158,11,.35);padding:9px 13px;"><b>Düşük Kâr Marjı (&lt;%15):</b> '+lowMar.map(x=>esc(x.title)).join(', ')+'</div>':'') +
@@ -5557,10 +5613,12 @@ return;
                 (state.undoSnap&&state.undoSnap.storeId===sid()?'<button type="button" class="ico-btn del" id="undoBulkBtn" style="height:32px;" title="'+esc(state.undoSnap.label)+'">Geri Al</button>':'') +
               '</div>' +
               '<div class="ux-filterbar-grp" style="font-size:11.5px;color:var(--sub);">' +
-                '<span><b>' + list.length + '</b> ürün' + (state.serverProdTotal!==null ? (' / '+state.serverProdTotal) : '') + '</span>' +
-                '<button type="button" class="ico-btn" id="prodPrevPageBtn"' + (state.prodPage<=1?' disabled':'') + '>◀</button>' +
-                '<span>S.' + state.prodPage + '</span>' +
-                '<button type="button" class="ico-btn" id="prodNextPageBtn">▶</button>' +
+                '<span><b>' + prodTotalCnt + '</b> ürün</span>' +
+                (prodTotalPages > 1
+                  ? '<button type="button" class="ico-btn" id="prodPrevPageBtn"' + (state.prodPage<=1?' disabled':'') + '>◀</button>' +
+                    '<span>S.' + state.prodPage + ' / ' + prodTotalPages + '</span>' +
+                    '<button type="button" class="ico-btn" id="prodNextPageBtn"' + (state.prodPage>=prodTotalPages?' disabled':'') + '>▶</button>'
+                  : '') +
               '</div>' +
             '</div>' +
             (state.selectedProdIds.length ? '<div class="card" style="background:rgba(15,118,110,.08);border-color:rgba(15,118,110,.35);padding:11px 14px;margin-bottom:10px;">' +
@@ -5571,7 +5629,7 @@ return;
                 '<div style="display:flex;gap:5px;"><select id="bulkStockMode" class="search-inp" style="min-width:0;width:78px;padding:5px;"><option value="add">Ekle</option><option value="sub">Düş</option><option value="set">Sabitle</option></select><input id="bulkStockVal" type="number" min="0" value="10" class="search-inp" style="min-width:0;width:74px;" /><button type="button" class="ico-btn warn" id="applyBulkStockBtn" style="height:36px;">Stok</button></div>' +
               '</div></div>' : '') +
             '<div class="table-wrap" data-virtual-list="products" style="max-height:580px;overflow-y:auto;"><table><thead><tr><th style="width:34px;"><input type="checkbox" id="selAllProdsChk" title="Tümünü Seç" /></th><th>Ürün & Yayın Durumu</th><th>Fiyat / Kâr</th><th>Stok</th><th style="text-align:right;">İşlemler</th></tr></thead><tbody>' +
-            (list.map((p, idx)=>{
+            (pagedList.map((p, idx)=>{
               const mar=p.costPrice?Math.round(((p.price-p.costPrice)/p.price)*100):null;
               const isPSel = state.selectedProdIds.includes(p.id);
               const mStat = p.moderationStatus || (p.showOnStorefront === false ? 'pending' : 'approved');
@@ -6928,8 +6986,8 @@ setInterval(() => { try { ledgerSync(); v29ReviewScan(); } catch (e) {} }, 60000
               '<select id="langSwitchSel" class="pill-btn" aria-label="Uygulama Dili"><option value="tr"'+(state.lang==='tr'?' selected':'')+'>Türkçe (TR)</option><option value="ru"'+(state.lang==='ru'?' selected':'')+'>Русский (RU)</option><option value="tk"'+(state.lang==='tk'?' selected':'')+'>Türkmençe (TK)</option></select>' +
               '<button type="button" class="pill-btn" id="toggleThemeBtn">'+(state.theme==='dark'?'Açık Tema':'Koyu Tema')+'</button>' +
               '<button type="button" class="pill-btn '+(state.muted?'closed':'open')+'" id="toggleMuteBtn">'+(state.muted?'Ses: Kapalı':'Ses: Açık')+'</button>' +
-              '<div class="ui-dd-lbl">Özet Kartları</div>' +
-              '<button type="button" class="pill-btn" id="toggleKpiStripBtn">'+(state.hideKpiStrip?'Özet Kartlarını Göster':'Özet Kartlarını Gizle')+'</button>' +
+              '<div class="ui-dd-lbl">Özet Paneli</div>' +
+              '<button type="button" class="pill-btn" id="toggleKpiStripBtn">'+(state.kpiMode==='hidden'?'Özet Panelini Göster':'Özet Panelini Gizle')+'</button>' +
               '<button type="button" class="pill-btn" id="openKpiPickBtn">Özet Kartlarını Seç</button>' +
               '<div class="ui-dd-lbl">Yardım & Kısayollar</div>' +
               '<button type="button" class="pill-btn" id="openHelpCenterBtn">Yardım ve Geri Bildirim'+(state.seenChangelogVer!==APP_VERSION?' (Yeni)':'')+'</button>' +
@@ -6942,22 +7000,24 @@ setInterval(() => { try { ledgerSync(); v29ReviewScan(); } catch (e) {} }, 60000
           (unreadAnn ? '<div class="team-ann-bar"><span><b>Ekip Duyurusu:</b> '+esc(unreadAnn.text)+'</span><button type="button" class="pill-btn open" data-read-ann="'+unreadAnn.id+'">Okudum</button></div>' : '') +
           (function(){ const hl = getTodayHoliday(); return hl ? '<div class="holiday-bar"><span>RESMÎ TATİL / ÖZEL GÜN: ' + esc(hl.name) + ' • Çalışma Saati: ' + esc(hl.hours||'Özel') + ' • Teslimat +' + (hl.extraMin||0) + ' dk</span></div>' : ''; })() +
           (myStickyNotes().length ? '<div class="sticky-board">' + myStickyNotes().map(n=>'<div class="sticky-note '+esc(n.color||'amber')+'"><div><b>'+esc(n.text)+'</b></div><div style="display:flex;justify-content:space-between;align-items:center;font-size:10.5px;color:var(--sub);"><span>'+esc(n.author)+' • '+new Date(n.ts).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})+'</span><button type="button" class="ico-btn del" style="height:22px;padding:0 6px;" data-del-sn="'+n.id+'">Sil</button></div></div>').join('') + '</div>' : '') +
-          ((state.hideKpiStrip || state.tab !== 'orders') ? '' : '<div class="kpi-grid compact-kpi">' + (function(){
-            const onwayCnt = orders.filter(o=>o.status==='onway').length;
-            const todayExpV = myExpenses().filter(e=>(nowTs-e.createdAt)<=86400000).reduce((s,e)=>s+e.amount,0);
-            const kpiMap = {
-              orders7d: '<div class="kpi-card"><div style="font-size:11px;color:var(--sub);">7 Gün Sipariş <span class="delta-pill '+(ordDelta>=0?'delta-up':'delta-dn')+'">'+(ordDelta>=0?'+':'')+ordDelta+'%</span></div><div class="kpi-val" style="color:#c2410c;">'+newCount+' <small style="font-size:11px;color:var(--sub);">yeni</small></div></div>',
-              dailyGoal: '<div class="kpi-card"><div style="font-size:11px;color:var(--sub);">Bugünkü Ciro <span class="delta-pill '+(revDelta>=0?'delta-up':'delta-dn')+'">'+(revDelta>=0?'+':'')+revDelta+'%</span></div><div class="kpi-val" style="color:#059669;">'+fmt(todayRev)+'</div></div>',
-              activeOrders: '<div class="kpi-card"><div style="font-size:11px;color:var(--sub);">Aktif Siparişler</div><div class="kpi-val" style="color:#2563eb;">'+activeOrders.length+'</div></div>',
-              offlineQ: '<div class="kpi-card"><div style="font-size:11px;color:var(--sub);">Eşitleme Bekleyen</div><div class="kpi-val" style="color:'+(state.offlineQueue.length?'#dc2626':'#6d28d9')+';">'+state.offlineQueue.length+'</div></div>',
-              drawerCash: '<div class="kpi-card"><div style="font-size:11px;color:var(--sub);">Kasa Nakit</div><div class="kpi-val" style="color:#059669;">'+fmt(curCash)+'</div></div>',
-              critStock: '<div class="kpi-card"><div style="font-size:11px;color:var(--sub);">Kritik Stok</div><div class="kpi-val" style="color:'+(abSafety?'#dc2626':'#059669')+';">'+abSafety+'</div></div>',
-              todayNet: '<div class="kpi-card"><div style="font-size:11px;color:var(--sub);">Bugünkü Net</div><div class="kpi-val" style="color:#059669;">'+fmt(todayRev-todayExpV)+'</div></div>',
-              onwayPkgs: '<div class="kpi-card"><div style="font-size:11px;color:var(--sub);">Yoldaki Paket</div><div class="kpi-val" style="color:#6d28d9;">'+onwayCnt+'</div></div>'
-            };
-            const slots = Array.isArray(state.kpiSlots) && state.kpiSlots.length === 4 ? state.kpiSlots : ['orders7d','dailyGoal','activeOrders','offlineQ'];
-            return slots.map(k => kpiMap[k] || kpiMap.orders7d).join('');
-          })() + '</div>') +
+          (state.tab !== 'orders' || state.kpiMode === 'hidden' ? '' : (state.kpiMode === 'mini'
+            ? '<div class="kpi-mini-bar"><div class="kpi-mini-stats"><strong style="color:var(--ink);">Günlük Özet:</strong><span>Yeni: <b style="color:#c2410c;">'+newCount+'</b></span><span>Bugünkü Ciro: <b style="color:#059669;">'+fmt(todayRev)+'</b></span><span>Aktif: <b style="color:#2563eb;">'+activeOrders.length+'</b></span>'+(state.offlineQueue.length?'<span>Bekleyen: <b style="color:#dc2626;">'+state.offlineQueue.length+'</b></span>':'')+'</div><div style="display:flex;gap:5px;"><button type="button" class="ico-btn ok" data-kpi-mode="open">Aç ▾</button><button type="button" class="ico-btn" data-kpi-mode="hidden">Gizle</button></div></div>'
+            : '<div class="kpi-shell"><div class="kpi-head-bar"><span class="k-l">Günlük Özet</span><div style="display:flex;gap:5px;"><button type="button" class="ico-btn" style="height:24px;font-size:11px;" data-open-kpi-pick="1">Kartları Seç</button><button type="button" class="ico-btn" style="height:24px;font-size:11px;" data-kpi-mode="mini">Daralt ▴</button><button type="button" class="ico-btn" style="height:24px;font-size:11px;" data-kpi-mode="hidden">Gizle</button></div></div><div class="kpi-grid compact-kpi" style="margin-bottom:0!important;">' + (function(){
+                const onwayCnt = orders.filter(o=>o.status==='onway').length;
+                const todayExpV = myExpenses().filter(e=>(nowTs-e.createdAt)<=86400000).reduce((s,e)=>s+e.amount,0);
+                const kpiMap = {
+                  orders7d: '<div class="kpi-card"><div style="font-size:11px;color:var(--sub);">7 Gün Sipariş <span class="delta-pill '+(ordDelta>=0?'delta-up':'delta-dn')+'">'+(ordDelta>=0?'+':'')+ordDelta+'%</span></div><div class="kpi-val" style="color:#c2410c;">'+newCount+' <small style="font-size:11px;color:var(--sub);">yeni</small></div></div>',
+                  dailyGoal: '<div class="kpi-card"><div style="font-size:11px;color:var(--sub);">Bugünkü Ciro <span class="delta-pill '+(revDelta>=0?'delta-up':'delta-dn')+'">'+(revDelta>=0?'+':'')+revDelta+'%</span></div><div class="kpi-val" style="color:#059669;">'+fmt(todayRev)+'</div></div>',
+                  activeOrders: '<div class="kpi-card"><div style="font-size:11px;color:var(--sub);">Aktif Siparişler</div><div class="kpi-val" style="color:#2563eb;">'+activeOrders.length+'</div></div>',
+                  offlineQ: '<div class="kpi-card"><div style="font-size:11px;color:var(--sub);">Eşitleme Bekleyen</div><div class="kpi-val" style="color:'+(state.offlineQueue.length?'#dc2626':'#6d28d9')+';">'+state.offlineQueue.length+'</div></div>',
+                  drawerCash: '<div class="kpi-card"><div style="font-size:11px;color:var(--sub);">Kasa Nakit</div><div class="kpi-val" style="color:#059669;">'+fmt(curCash)+'</div></div>',
+                  critStock: '<div class="kpi-card"><div style="font-size:11px;color:var(--sub);">Kritik Stok</div><div class="kpi-val" style="color:'+(abSafety?'#dc2626':'#059669')+';">'+abSafety+'</div></div>',
+                  todayNet: '<div class="kpi-card"><div style="font-size:11px;color:var(--sub);">Bugünkü Net</div><div class="kpi-val" style="color:#059669;">'+fmt(todayRev-todayExpV)+'</div></div>',
+                  onwayPkgs: '<div class="kpi-card"><div style="font-size:11px;color:var(--sub);">Yoldaki Paket</div><div class="kpi-val" style="color:#6d28d9;">'+onwayCnt+'</div></div>'
+                };
+                const slots = Array.isArray(state.kpiSlots) && state.kpiSlots.length === 4 ? state.kpiSlots : ['orders7d','dailyGoal','activeOrders','offlineQ'];
+                return slots.map(k => kpiMap[k] || kpiMap.orders7d).join('');
+              })() + '</div></div>')) +
           '<div id="tabViewHost">' + (views[state.tab]?views[state.tab]():'') + '</div></main></div></div>';
       }
 
@@ -7114,7 +7174,7 @@ setInterval(() => { try { ledgerSync(); v29ReviewScan(); } catch (e) {} }, 60000
         [/[🍽🍱]/u, 'grid'], [/[💰💵💳🏦💸🧮⚖]/u, 'finance'], [/[📊📈📉🔮🅰]/u, 'analytics'],
         [/[👥👤👑🤝]/u, 'crm'], [/[🎟🎁🎂🏅🏆]/u, 'coupons'], [/[⭐]/u, 'reviews']
       ];
-      const STRIP_EMOJI_RE = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F\u200D]/gu;
+      const STRIP_EMOJI_RE = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{2604}\u{2606}-\u{2712}\u{2714}\u{2716}-\u{27BF}\uFE0F\u200D]/gu;
 
       const TR_NORM = [
         ['Iki Basgançakly Gorag (2FA — Google Authenticator / Apple Passwords & Telegram)', 'İki Aşamalı Güvenlik Doğrulaması (2FA)'],
@@ -8063,7 +8123,7 @@ setInterval(() => { try { ledgerSync(); v29ReviewScan(); } catch (e) {} }, 60000
       document.getElementById('urgentAcceptBtn').addEventListener('click', async () => {
         clearInterval(urgentTimerInt);
         document.getElementById('urgentOrderModal').classList.remove('open');
-        if (state.urgentOrderCode) await updateOrderStatus(state.urgentOrderCode, 'accepted');
+        if (state.urgentOrderCode) await updateOrderStatus(state.urgentOrderCode, 'preparing');
       });
       document.getElementById('urgentBusyBtn').addEventListener('click', async () => {
         clearInterval(urgentTimerInt);
@@ -9038,7 +9098,8 @@ setInterval(() => { try { ledgerSync(); v29ReviewScan(); } catch (e) {} }, 60000
       });
 
       document.getElementById('root').addEventListener('change', async e => {
-        if (e.target.id==='autoAcceptChk'){await saveStoreFields({autoAccept:e.target.checked});toast('Saklandy ✓');}
+        if (e.target.id==='autoAcceptChk'){await saveStoreFields({autoAccept:e.target.checked});toast('Otomatik kabul güncellendi.');}
+        else if (e.target.id==='slotsEnabledChk'){await saveStoreFields({slotsEnabled:e.target.checked});toast(e.target.checked?'Teslimat slotu sınırı açıldı.':'Teslimat slotu sınırı kapatıldı.');render();}
         else if (e.target.id==='posUseCredChk'){state.posUseStoreCredit=e.target.checked;render();}
         else if (e.target.id==='termSwitchSel'){state.terminalId=e.target.value;localStorage.setItem(K.TERMINAL,state.terminalId);toast('🖥️ Işjeň terminal: '+state.terminalId);render();}
         else if (e.target.hasAttribute('data-stf-doc-exp')){ const sid2=e.target.getAttribute('data-stf-doc-exp'), s=state.staff.find(x=>String(x.id)===sid2); if(s){ s.docExpiry=e.target.value; saveJSON(K.STAFF,state.staff); toast('Belge bitiş tarihi kaydedildi.'); render(); } }
@@ -9979,10 +10040,18 @@ setInterval(() => { try { ledgerSync(); v29ReviewScan(); } catch (e) {} }, 60000
         }
         if (el('#srvProdSearchBtn')){state.prodPage=1;await fetchServerProductsPage(1, state.prodSearch);return;}
         if (el('#prodPrevPageBtn')){if(state.prodPage>1){state.prodPage--;await fetchServerProductsPage(state.prodPage, state.prodSearch);render();}return;}
-        if (el('#prodNextPageBtn')){state.prodPage++;await fetchServerProductsPage(state.prodPage, state.prodSearch);render();return;}
+        if (el('#prodNextPageBtn')){
+          const maxP = Math.max(1, Math.ceil(Math.max(myProducts().filter(p=>state.showArchivedProds?!!p.archived:!p.archived).length, Number(state.serverProdTotal||0)) / Math.max(1, Number(state.prodPageSize||50))));
+          if (state.prodPage < maxP) { state.prodPage++; await fetchServerProductsPage(state.prodPage, state.prodSearch); render(); }
+          return;
+        }
         if (el('#srvOrdSearchBtn')){state.ordSearch=document.getElementById('ordSrvSearchInp')?.value.trim()||'';state.ordPage=1;await fetchServerOrdersPage(1, state.ordSearch);return;}
         if (el('#ordPrevPageBtn')){if(state.ordPage>1){state.ordPage--;await fetchServerOrdersPage(state.ordPage, state.ordSearch);render();}return;}
-        if (el('#ordNextPageBtn')){state.ordPage++;await fetchServerOrdersPage(state.ordPage, state.ordSearch);render();return;}
+        if (el('#ordNextPageBtn')){
+          const maxO = Math.max(1, Math.ceil(Math.max(myOrders().length, Number(state.serverOrdTotal||0)) / Math.max(1, Number(state.ordPageSize||40))));
+          if (state.ordPage < maxO) { state.ordPage++; await fetchServerOrdersPage(state.ordPage, state.ordSearch); render(); }
+          return;
+        }
         if (el('[data-kvkk-exec]')){if(uiConfirm('Müşterinin kişisel verileri kalıcı olarak anonimleştirilsin mi?')) await executeKvkkAnonymize(el('[data-kvkk-exec]').getAttribute('data-kvkk-exec')); return;}
         if (el('[data-qt-rm-line]')){state.quoteDraftItems.splice(Number(el('[data-qt-rm-line]').getAttribute('data-qt-rm-line')),1);render();return;}
         if (el('[data-qt-print]')){printQuoteProforma(el('[data-qt-print]').getAttribute('data-qt-print'));return;}
@@ -10062,7 +10131,15 @@ setInterval(() => { try { ledgerSync(); v29ReviewScan(); } catch (e) {} }, 60000
         }
         if (el('#toggleKpiStripBtn')){
           e.preventDefault(); e.stopPropagation();
-          state.hideKpiStrip = !state.hideKpiStrip;
+          state.kpiMode = state.kpiMode === 'hidden' ? 'open' : 'hidden';
+          state.hideKpiStrip = state.kpiMode === 'hidden';
+          localStorage.setItem('sm_kpi_mode_v1', state.kpiMode);
+          render(); return;
+        }
+        if (el('[data-kpi-mode]')){
+          state.kpiMode = el('[data-kpi-mode]').getAttribute('data-kpi-mode') || 'open';
+          state.hideKpiStrip = state.kpiMode === 'hidden';
+          localStorage.setItem('sm_kpi_mode_v1', state.kpiMode);
           render(); return;
         }
         if (el('#openCustomSvcBtn')){document.getElementById('customSvcForm').reset();document.getElementById('customSvcModal').classList.add('open');setTimeout(()=>document.getElementById('csTitleInp')?.focus(),40);return;}
@@ -10214,7 +10291,7 @@ setInterval(() => { try { ledgerSync(); v29ReviewScan(); } catch (e) {} }, 60000
         }
         if (el('[data-test-snd]')){playEventSound(el('[data-test-snd]').getAttribute('data-test-snd'));return;}
         if (el('[data-del-hol]')){state.holidays=state.holidays.filter(x=>String(x.id)!==el('[data-del-hol]').getAttribute('data-del-hol'));saveJSON(K.HOLIDAYS,state.holidays);render();return;}
-        if (el('#openKpiPickBtn')){
+        if (el('#openKpiPickBtn') || el('[data-open-kpi-pick]')){
           document.getElementById('kpiPickerList').innerHTML = KPI_CATALOG.map(k=>'<label class="toggle-bar" style="cursor:pointer;"><span><b>'+esc(k.title)+'</b></span><input type="checkbox" value="'+k.id+'"'+(state.kpiSlots.includes(k.id)?' checked':'')+' /></label>').join('');
           document.getElementById('kpiPickerModal').classList.add('open'); return;
         }
@@ -10396,6 +10473,15 @@ setInterval(() => { try { ledgerSync(); v29ReviewScan(); } catch (e) {} }, 60000
         }
         if (el('#openQueueDispBtn')){pushQueueDisplay();window.open(location.pathname+'?display=queue','QueueDisplay','width=1024,height=720');return;}
         if (el('#bulkPrintBtn')){printBulkOrders(state.selectedOrders);state.selectedOrders=[];render();return;}
+        if (el('#clearOrdSelBtn')){state.selectedOrders=[];render();return;}
+        if (el('[data-bulk-ord-st]')){
+          const targetSt = el('[data-bulk-ord-st]').getAttribute('data-bulk-ord-st');
+          const codes = [...state.selectedOrders];
+          if (!codes.length) return;
+          for (const cd of codes) await updateOrderStatus(cd, targetSt);
+          state.selectedOrders = [];
+          toast(codes.length + ' sipariş güncellendi.'); render(); return;
+        }
         if (el('[data-open-sms]')){
           const o = myOrders().find(x=>x.code===el('[data-open-sms]').getAttribute('data-open-sms')); if (!o) return;
           document.getElementById('smsTplPhone').value = o.customerPhone || '';
