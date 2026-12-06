@@ -761,6 +761,18 @@
     .kpi-head-bar .k-l{font-size:10.5px;letter-spacing:.06em}
     .kpi-mini-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:var(--card);border:1px solid var(--border);border-radius:11px;padding:7px 12px;margin-bottom:11px;font-size:12px}
     .kpi-mini-stats{display:flex;align-items:center;gap:12px;flex-wrap:wrap;color:var(--ink2)}
+    .cour-duty-sel{height:30px;padding:0 8px;border-radius:8px;border:1px solid var(--border-hi);background:var(--surface);color:var(--ink);font-size:12px;font-weight:700;cursor:pointer}
+    .cour-duty-sel.st-on{border-color:#10b981;background:rgba(16,185,129,.12);color:#047857}
+    .cour-duty-sel.st-ot{border-color:#8b5cf6;background:rgba(139,92,246,.14);color:#6d28d9}
+    .cour-duty-sel.st-brk{border-color:#f59e0b;background:rgba(245,158,11,.13);color:#b45309}
+    .cour-duty-sel.st-leave{border-color:#3b82f6;background:rgba(59,130,246,.12);color:#1d4ed8}
+    .cour-duty-sel.st-sick{border-color:#ef4444;background:rgba(239,68,68,.12);color:#b91c1c}
+    .cour-ot-pill{background:rgba(139,92,246,.14);color:#6d28d9;border:1px solid rgba(139,92,246,.3);font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;display:inline-flex;align-items:center;gap:4px}
+    .cour-eval-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:7px 10px;border-radius:10px;font-size:12px;margin-bottom:8px;border:1px solid rgba(245,158,11,.35);background:rgba(245,158,11,.09);color:var(--ink)}
+    .cour-eval-bar.is-ot{border-color:rgba(139,92,246,.38);background:rgba(139,92,246,.1)}
+    .day-chip-row{display:flex;gap:5px;flex-wrap:wrap;margin-top:4px}
+    .day-chip{display:inline-flex;align-items:center;gap:4px;padding:5px 9px;border-radius:8px;border:1px solid var(--border);background:var(--surface);font-size:11.5px;font-weight:700;cursor:pointer;user-select:none}
+    .day-chip input{margin:0}
   </style>
 </head>
 <body>
@@ -1049,6 +1061,79 @@
 
   <!-- #11 IN-PAGE THERMAL ROLL PRINT SHEET (@media print) -->
   <div id="thermalPrintArea"></div>
+
+  <!-- KURYE DÜZENLE MODALI (Çalışma Saatleri, Günler, Araç, Kapasite & Durum) -->
+  <div class="modal-overlay" id="editCourierModal">
+    <div class="modal-card" style="max-width:520px;">
+      <div class="modal-head">
+        <h3 id="ecTitle" style="font-size:16px;font-weight:800;">Kurye Düzenle</h3>
+        <button type="button" class="modal-close" data-close-modal="editCourierModal">✕</button>
+      </div>
+      <form id="editCourierForm">
+        <input type="hidden" id="ecId" />
+        <div class="form-2">
+          <div class="field"><label>Ad Soyad *</label><input id="ecName" required placeholder="Örn: Ahmet Yılmaz" /></div>
+          <div class="field"><label>Telefon</label><input id="ecPhone" placeholder="65..." /></div>
+        </div>
+        <div class="form-3">
+          <div class="field"><label>Araç Tipi</label>
+            <select id="ecVehicle">
+              <option value="motor">Motor</option>
+              <option value="car">Araba</option>
+              <option value="bike">Bisiklet</option>
+              <option value="walk">Yaya</option>
+            </select>
+          </div>
+          <div class="field"><label>Plaka</label><input id="ecPlate" placeholder="BN 1234" /></div>
+          <div class="field"><label>Maks. Paket</label><input id="ecMaxPkg" type="number" min="1" max="20" value="3" /></div>
+        </div>
+        <div class="form-2">
+          <div class="field"><label>Anlık Durum</label>
+            <select id="ecDutyStatus">
+              <option value="on_duty">Nöbette (Aktif)</option>
+              <option value="break">Molada</option>
+              <option value="off_duty">Mesai Dışı</option>
+              <option value="on_leave">İzinli</option>
+              <option value="sick">Raporlu</option>
+            </select>
+          </div>
+          <div class="field"><label>Acil Durum Tel (İsteğe bağlı)</label><input id="ecEmergency" placeholder="Yakın telefonu" /></div>
+        </div>
+        <div class="card" style="background:var(--surface);padding:10px 12px;margin:10px 0;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <div>
+              <strong style="font-size:12.5px;">Çalışma Saatleri & Fazla Mesai Takibi</strong>
+              <div style="font-size:11px;color:var(--sub);">Bu saat/gün dışında "Nöbette" açılırsa fazla mesai olarak ayrı izlenir.</div>
+            </div>
+            <label class="switch"><input type="checkbox" id="ecSchedOn" /><span class="slider"></span></label>
+          </div>
+          <div class="form-2">
+            <div class="field" style="margin-top:0;"><label>Mesai Başlangıç</label><input id="ecFrom" type="time" value="09:00" /></div>
+            <div class="field" style="margin-top:0;"><label>Mesai Bitiş</label><input id="ecTo" type="time" value="22:00" /></div>
+          </div>
+          <div class="field" style="margin-top:8px;">
+            <label>Çalışma Günleri</label>
+            <div class="day-chip-row" id="ecDaysBox">
+              <label class="day-chip"><input type="checkbox" value="mon" checked />Pzt</label>
+              <label class="day-chip"><input type="checkbox" value="tue" checked />Sal</label>
+              <label class="day-chip"><input type="checkbox" value="wed" checked />Çar</label>
+              <label class="day-chip"><input type="checkbox" value="thu" checked />Per</label>
+              <label class="day-chip"><input type="checkbox" value="fri" checked />Cum</label>
+              <label class="day-chip"><input type="checkbox" value="sat" checked />Cmt</label>
+              <label class="day-chip"><input type="checkbox" value="sun" checked />Paz</label>
+            </div>
+          </div>
+        </div>
+        <div class="form-2">
+          <div class="field"><label>İzin / Durum Notu</label><input id="ecStatusNote" placeholder="Örn: Cuma gününe kadar izinli" /></div>
+          <div class="field"><label>Genel Not</label><input id="ecNote" placeholder="Örn: Sadece merkez bölge" /></div>
+        </div>
+        <button type="submit" class="btn-primary" style="margin-top:12px;">Kurye Bilgilerini Kaydet</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- #1 COMPACT NON-BLOCKING NEW ORDER FLOATING CARD -->
 
   <!-- #1 COMPACT NON-BLOCKING NEW ORDER FLOATING CARD -->
   <div class="urgent-overlay" id="urgentOrderModal">
@@ -2078,7 +2163,8 @@ return;
         let best = null, bestScore = Infinity;
         for (const c of activeCouriers) {
           const load = activeOrders.filter(o => o.courierName === c.name).length;
-          const dist = haversineKm(c.lat, c.lng, order.lat, order.lng);
+          const rawDist = haversineKm(c.lat, c.lng, order.lat, order.lng);
+          const dist = rawDist > 35 ? 0 : rawDist;
           const score = load * 10 + dist;
           if (score < bestScore) { bestScore = score; best = { c, load, dist }; }
         }
@@ -2718,8 +2804,14 @@ return;
         document.getElementById('custCardModal').classList.add('open');
       }
 
-      // #1 Urgent 3-Minute Full-Screen Order Alert Ring
+      // #1 Urgent Order Floating Alert Card
       let urgentTimerInt = null;
+      function closeUrgentOrderCard() {
+        clearInterval(urgentTimerInt);
+        urgentTimerInt = null;
+        state.urgentOrderCode = null;
+        document.getElementById('urgentOrderModal')?.classList.remove('open');
+      }
       function openUrgentOrderCard(o) {
         if (!o) return;
         state.urgentOrderCode = o.code; state.urgentSecLeft = 180;
@@ -2739,14 +2831,16 @@ return;
         };
         updateArc();
         urgentTimerInt = setInterval(async () => {
+          const curO = myOrders().find(x => x.code === state.urgentOrderCode);
+          if (!curO || curO.status !== 'new') { closeUrgentOrderCard(); return; }
           state.urgentSecLeft--;
           updateArc();
           if (state.urgentSecLeft <= 0) {
-            clearInterval(urgentTimerInt);
-            document.getElementById('urgentOrderModal').classList.remove('open');
-            await saveStoreFields({ busyExtraMin: 30, announcement: 'Dükan häzir meşgul — eltip bermek +30 min' });
-            await logAudit('3 min kabul geçdi', state.urgentOrderCode + ' → Müşderi saýtynda Dükan Meşgul (+30m) açyldy');
-            toast('⚠️ 3 minut doly — Müşderi saýtynda "Dükan meşgul" görkezilýär!');
+            const expCode = state.urgentOrderCode;
+            closeUrgentOrderCard();
+            await saveStoreFields({ busyExtraMin: 30, announcement: 'İşletme şu an yoğun — teslimat +30 dk' });
+            await logAudit('3 dk onay süresi doldu', expCode + ' → Yoğunluk (+30 dk) açıldı');
+            toast('3 dakika doldu — Müşteri vitrininde yoğunluk (+30 dk) açıldı.');
             render();
           }
         }, 1000);
@@ -3578,7 +3672,7 @@ return;
       function calcDynamicEta() {
         const activePrep = myOrders().filter(o => ['new','accepted','preparing'].includes(o.status)).length;
         const base = 25, dyn = base + activePrep * 4;
-        return { activePrep, min: dyn, max: dyn + 10, text: dyn + '–' + (dyn + 10) + ' min', extra: activePrep * 4 };
+        return { activePrep, min: dyn, max: dyn + 10, text: dyn + '–' + (dyn + 10) + ' dk', extra: activePrep * 4 };
       }
 
       function isCourierOnShift(c) {
@@ -3909,15 +4003,23 @@ return;
       }
 
       // #2: Distance + Bonus Courier Pay Calculator & Weekly PDF Statement
+      const CITY_COORDS = {
+        'Balkanabat':[39.5108, 54.3671], 'Aşgabat':[37.9601, 58.3261],
+        'Mary':[37.5938, 61.8303], 'Türkmenabat':[39.0733, 63.5786], 'Daşoguz':[41.8363, 59.9666]
+      };
       function calcCourierDetailedEarning(o) {
         const st = currentStore();
-        const cfg = st?.courierPayCfg || { baseFee: 8, perKmRate: 2.5, rainBonus: 5, speedBonus: 4, targetBonusOrders: 30, targetBonusAmt: 50, storeLat: 37.9601, storeLng: 58.3261 };
+        const cityDef = CITY_COORDS[st?.city] || CITY_COORDS['Balkanabat'];
+        const cfg = st?.courierPayCfg || { baseFee: 8, perKmRate: 2.5, rainBonus: 5, speedBonus: 4, targetBonusOrders: 30, targetBonusAmt: 50 };
+        const isDefaultAsh = Math.abs(Number(cfg.storeLat||0) - 37.9601) < 0.001 && Math.abs(Number(cfg.storeLng||0) - 58.3261) < 0.001;
+        const sLat = (!cfg.storeLat || (isDefaultAsh && st?.city && st.city !== 'Aşgabat')) ? cityDef[0] : Number(cfg.storeLat);
+        const sLng = (!cfg.storeLng || (isDefaultAsh && st?.city && st.city !== 'Aşgabat')) ? cityDef[1] : Number(cfg.storeLng);
         const tier = st?.courierTier || { farZones: 'Bagyr, Köşi, Änew, Mir 7, Berzengi' };
         let km = Number(o.distanceKm || 0);
-        if (!km && o.lat && o.lng && cfg.storeLat && cfg.storeLng) {
-          km = +haversineKm(Number(cfg.storeLat), Number(cfg.storeLng), Number(o.lat), Number(o.lng)).toFixed(2);
+        if (!km && o.lat && o.lng && sLat && sLng) {
+          km = +haversineKm(sLat, sLng, Number(o.lat), Number(o.lng)).toFixed(2);
         }
-        if (!km) {
+        if (!km || km > 35) {
           const fz = String(tier.farZones || '').split(',').map(x => x.trim().toLowerCase()).filter(Boolean);
           const addr = (String(o.district || '') + ' ' + String(o.address || '')).toLowerCase();
           km = fz.some(z => addr.includes(z)) ? 6.0 : 2.5;
@@ -5024,7 +5126,13 @@ return;
           safeQ(sb.from('nps_responses').select('*').eq('store_id', id).order('created_at', { ascending:false }).limit(200)),
           safeQ(sb.from('store_daily_notes').select('*').eq('store_id', id).order('note_date', { ascending:false }).limit(100))
         ]);
-        if (oR.data) state.orders = oR.data.map(mapOrder);
+        if (oR.data) {
+          state.orders = oR.data.map(mapOrder);
+          if (state.urgentOrderCode) {
+            const uo = myOrders().find(x => x.code === state.urgentOrderCode);
+            if (!uo || uo.status !== 'new') closeUrgentOrderCard();
+          }
+        }
         if (pR.data) { const pm = Object.fromEntries(state.products.map(x=>[x.id,x])); state.products = pR.data.map(r => { const lp = pm[r.id]||{}; return { id:r.id, storeId:r.store_id, cat:r.cat||'Esasy', title:r.title, unit:r.unit||'1 sany', price:Number(r.price), oldPrice:r.old_price?Number(r.old_price):null, costPrice:Number(r.cost_price||0), stockQty:r.stock_qty!==null&&r.stock_qty!==undefined?Number(r.stock_qty):null, minStock:lp.minStock!==undefined?lp.minStock:5, aisle:lp.aisle||'', station:lp.station||'Gyzgyn Aşhana', availFrom:lp.availFrom||'', availTo:lp.availTo||'', posFavorite:!!lp.posFavorite, wholesalePrice:Number(lp.wholesalePrice||0), caseSize:Number(lp.caseSize||12), caseQty:Number(lp.caseQty||0), lots:Array.isArray(lp.lots)?lp.lots:[], parLevel:Number(lp.parLevel||0), pluCode:lp.pluCode||'', backStock:Number(lp.backStock||0), tags:Array.isArray(lp.tags)?lp.tags:[], alternates:Array.isArray(lp.alternates)?lp.alternates:[], isConsignment:!!lp.isConsignment, showOnStorefront:(r.show_on_storefront!==undefined ? r.show_on_storefront!==false : lp.showOnStorefront!==false), dealerPrice:Number(lp.dealerPrice||0), corpPrice:Number(lp.corpPrice||0), qtyTiers:lp.qtyTiers||'', altBarcodes:Array.isArray(lp.altBarcodes)?lp.altBarcodes:[], maxQtyPerOrder:Number(lp.maxQtyPerOrder||0), archived:(r.archived!==undefined?!!r.archived:!!lp.archived), moderationStatus:r.moderation_status||lp.moderationStatus||(r.show_on_storefront===false?'pending':'approved'), moderationNote:r.moderation_note||lp.moderationNote||'', lastPurchasePrice:Number(r.last_purchase_price||lp.lastPurchasePrice||r.cost_price||0), lastPurchaseDate:r.last_purchase_date||lp.lastPurchaseDate||'', expiryDate:r.expiry_date||'', barcode:r.barcode||'', supplierName:r.supplier_name||'', dietTags:r.diet_tags||[], isWeighted:!!r.is_weighted, isSpecialPkg:!!r.is_special_pkg, promoRule:r.promo_rule||'', flashPrice:r.flash_price?Number(r.flash_price):null, flashUntil:r.flash_until||'', sortOrder:Number(r.sort_order||0), emoji:r.emoji||'📦', inStock:r.in_stock!==false, imageUrl:r.image_url||'', options:Array.isArray(r.options)?r.options:[] }; }); }
         if (sR.data) {
           const prevMap = Object.fromEntries(state.stores.map(x => [x.id, x]));
@@ -5034,7 +5142,7 @@ return;
               id:r.id, name:r.name, ownerEmail:r.owner_email, emoji:r.emoji||'🏪', isOpen:r.is_open!==false, is24h:!!r.is_24h,
               city:r.city||'Aşgabat', branchGroup:r.branch_group||loc.branchGroup||'', phone:r.phone||'', logoUrl:r.logo_url||'', coverUrl:r.cover_url||'',
               minOrder:Number(r.min_order||0), deliveryFee:Number(r.delivery_fee||0), freeDeliveryOver:Number(r.free_delivery_over||0),
-              busyExtraMin:Number(r.busy_extra_min||0), announcement:r.announcement||'', autoAccept:!!r.auto_accept,
+              eta:r.eta||loc.eta||'25–40 dk', busyExtraMin:Number(r.busy_extra_min||0), announcement:r.announcement||'', autoAccept:!!r.auto_accept,
               autoCourierAssign: loc.autoCourierAssign !== undefined ? loc.autoCourierAssign : true,
               pauseUntil: r.pause_until || loc.pauseUntil || null,
               weeklyHours: r.weekly_hours || loc.weeklyHours || defaultWeeklyHours(),
@@ -5118,7 +5226,7 @@ return;
         if (idx === -1) { state.stores.push({ id:sid(), isOpen:true }); idx = state.stores.length - 1; }
         state.stores[idx] = { ...state.stores[idx], ...patch }; saveJSON(K.STORES, state.stores); broadcastSync();
         if (sb && navigator.onLine) {
-          const map = {}, keys = { isOpen:'is_open', is24h:'is_24h', city:'city', branchGroup:'branch_group', pauseUntil:'pause_until', weeklyHours:'weekly_hours', deliveryZones:'delivery_zones', busyExtraMin:'busy_extra_min', autoAccept:'auto_accept', autoCourierAssign:'auto_courier_assign', loyaltyEnabled:'loyalty_enabled', loyaltyConfig:'loyalty_config', weatherMode:'weather_mode', dailyGoal:'daily_goal', monthlyGoal:'monthly_goal', freeGiftOver:'free_gift_over', freeGiftText:'free_gift_text', firstOrderDiscount:'first_order_discount', birthdayDiscount:'birthday_discount', name:'name', phone:'phone', announcement:'announcement', minOrder:'min_order', deliveryFee:'delivery_fee', freeDeliveryOver:'free_delivery_over', logoUrl:'logo_url', coverUrl:'cover_url', bakingNextAt:'baking_next_at', bagFeeEnabled:'bag_fee_enabled', bagFeePrice:'bag_fee_price', bagFeeMinTotal:'bag_fee_min_total', features:'features', rfmMode:'rfm_mode', happyHour:'happy_hour', receiptCfg:'receipt_cfg', holidayAutoToggle:'holiday_auto_toggle', slaEscalationMin:'sla_escalation_min', courierPayCfg:'courier_pay_cfg' };
+          const map = {}, keys = { isOpen:'is_open', is24h:'is_24h', city:'city', branchGroup:'branch_group', pauseUntil:'pause_until', weeklyHours:'weekly_hours', deliveryZones:'delivery_zones', eta:'eta', busyExtraMin:'busy_extra_min', autoAccept:'auto_accept', autoCourierAssign:'auto_courier_assign', loyaltyEnabled:'loyalty_enabled', loyaltyConfig:'loyalty_config', weatherMode:'weather_mode', dailyGoal:'daily_goal', monthlyGoal:'monthly_goal', freeGiftOver:'free_gift_over', freeGiftText:'free_gift_text', firstOrderDiscount:'first_order_discount', birthdayDiscount:'birthday_discount', name:'name', phone:'phone', announcement:'announcement', minOrder:'min_order', deliveryFee:'delivery_fee', freeDeliveryOver:'free_delivery_over', logoUrl:'logo_url', coverUrl:'cover_url', bakingNextAt:'baking_next_at', bagFeeEnabled:'bag_fee_enabled', bagFeePrice:'bag_fee_price', bagFeeMinTotal:'bag_fee_min_total', features:'features', rfmMode:'rfm_mode', happyHour:'happy_hour', receiptCfg:'receipt_cfg', holidayAutoToggle:'holiday_auto_toggle', slaEscalationMin:'sla_escalation_min', courierPayCfg:'courier_pay_cfg' };
           for (const k in patch) if (keys[k]) map[keys[k]] = patch[k];
           if (Object.keys(map).length) await sb.from('stores').update(map).eq('id', sid());
         }
@@ -5158,6 +5266,7 @@ return;
         if (newStatus === 'delivered') { o.deliveredAt = Date.now(); upd.delivered_at = new Date().toISOString(); }
         if (cancelReason) { o.cancelReason = cancelReason; upd.cancel_reason = cancelReason; }
         state.hasAlarm = false;
+        if (state.urgentOrderCode === code) closeUrgentOrderCard();
         state.selectedOrders = state.selectedOrders.filter(x => x !== code);
         saveJSON(K.ORDERS, state.orders); broadcastSync();
         if (sb && navigator.onLine) { const rOrd = await sb.from('orders').update(upd).eq('code', code).eq('store_id', sid()); if (rOrd && rOrd.error) await sb.from('orders').update({ status:newStatus }).eq('code', code).eq('store_id', sid()); }
@@ -5281,7 +5390,7 @@ return;
         const topNav = '<div class="ux-subnav">' +
           '<div class="seg-group">' +
             '<button type="button" class="seg-btn'+(state.orderView==='kanban'?' active':'')+'" data-ov="kanban">Sipariş Panosu ('+(c1.length+c2.length+c3.length)+')</button>' +
-            '<button type="button" class="seg-btn'+(state.orderView==='routes'?' active':'')+'" data-ov="routes">Kurye Rota ('+storeCouriers.length+')</button>' +
+            '<button type="button" class="seg-btn'+(state.orderView==='routes'?' active':'')+'" data-ov="routes">Kurye ('+storeCouriers.length+')</button>' +
             (adminAllows('subs') ? '<button type="button" class="seg-btn'+(state.orderView==='subs'?' active':'')+'" data-ov="subs">Abonelikler ('+mySubs().length+')</button>' : '') +
             (adminAllows('preorders') ? '<button type="button" class="seg-btn'+(state.orderView==='preorders'?' active':'')+'" data-ov="preorders">Ön Sipariş ('+myPreorders().length+')</button>' : '') +
             (adminAllows('slots') ? '<button type="button" class="seg-btn'+(state.orderView==='slots'?' active':'')+'" data-ov="slots">Teslimat Slotu</button>' : '') +
@@ -5330,15 +5439,144 @@ return;
           (takeaways.length ? '<div class="takeaway-strip"><strong>Gel-Al Siparişleri (' + takeaways.length + '):</strong>' + takeaways.map(o => '<span class="stock-pill stock-ok">' + esc(o.code) + ' • ' + esc(o.customerName) + ' (' + fmt(o.total) + ')</span>').join('') + '</div>' : '');
 
         if (state.orderView === 'routes') {
-          const delivOrds = orders.filter(o => o.orderType !== 'takeaway' && !o.tableNo && ['new','accepted','preparing','onway'].includes(o.status));
-          const byDist = {};
-          delivOrds.forEach(o => { const d = o.district || (o.address||'').split(',')[0].trim() || 'Merkez'; byDist[d] = byDist[d] || []; byDist[d].push(o); });
-          const cOpts = storeCouriers.map(c => '<option value="'+esc(c.name)+'">'+esc(c.name)+' ('+esc(c.vehicle||'motor')+(c.plate?' • '+esc(c.plate):'')+')</option>').join('') || '<option value="">Önce Dükkan Kuryesi Ekleyin</option>';
-          return banners + topNav + '<div class="card"><div class="card-head"><div class="card-title">Bölgeye Göre Dükkan Kuryesi Rota Planı (' + delivOrds.length + ' teslimat)</div><div style="display:flex;gap:6px;align-items:center;"><select id="routeCourSel" class="search-inp" style="min-width:190px;padding:6px 10px;">' + cOpts + '</select><button type="button" class="pill-btn open" data-add-store-cour="1">+ Dükkan Kuryesi</button></div></div>' +
-            (Object.keys(byDist).length ? Object.entries(byDist).map(([dist, arr]) => { const rt = buildTourRoute(arr); return '<div class="card" style="background:var(--surface);margin-bottom:10px;"><div class="card-head"><strong>' + esc(dist) + ' — ' + arr.length + ' durak (Toplam: ' + fmt(arr.reduce((s,o)=>s+Number(o.total||0),0)) + ')</strong><div style="display:flex;gap:5px;flex-wrap:wrap;">' + (rt.mapUrl?'<a class="pill-btn open" target="_blank" href="'+esc(rt.mapUrl)+'">Haritada Aç</a>':'') + '<a class="pill-btn" href="'+smsHref('', rt.smsText)+'">Rota SMS</a><button type="button" class="pill-btn primary" data-assign-tour="'+esc(dist)+'">Tek Tura Ata ('+arr.length+')</button></div></div>' + rt.ordered.map((o,idx)=>'<div class="z-row"><span><span class="stock-pill stock-ok">#'+(idx+1)+'</span> <b>'+esc(o.code)+'</b> • '+esc(o.customerName)+' • '+esc(o.address)+'</span><span>'+(o.courierName?'<span class="stock-pill '+(o.courierScope==='store'?'stock-ok':'stock-low')+'">'+esc(o.courierName)+' ('+(o.courierScope==='store'?'Dükkan':'Sarga')+')</span>':'<span class="stock-pill stock-low">Kuryesiz</span>')+' <b>'+fmt(o.total)+'</b></span></div>').join('') + '</div>'; }).join('')
-            : '<div class="empty">Aktif adrese teslimat siparişi bulunmamaktadır.</div>') + '</div>' +
-            '<div class="card" style="margin-top:14px;"><div class="card-head"><div class="card-title">İşletmeye Ait Dükkan Kuryeleri (' + storeCouriers.length + ') — Sarga Kuryelerinden Ayrı</div><button type="button" class="ico-btn ok" data-add-store-cour="1">+ Yeni Dükkan Kuryesi</button></div>' +
-            (storeCouriers.length ? storeCouriers.map(c => { const sc = c.schedule || { enabled:false, from:'09:00', to:'22:00', days:['mon','tue','wed','thu','fri','sat','sun'] }; const onNow = isCourierOnShift(c); return '<div class="z-row" style="flex-wrap:wrap;gap:6px;"><div><b>'+esc(c.name)+'</b> <span class="stock-pill stock-ok">Dükkan Kuryesi</span> <span class="stock-pill '+(onNow?'stock-ok':'stock-out')+'">'+(onNow?'Nöbette':'Nöbet Dışı')+'</span><div style="font-size:11px;color:var(--sub);">'+(c.phone?'Tel: '+esc(c.phone)+' • ':'')+'Araç: '+esc(c.vehicle||'motor')+(c.plate?' • Plaka: '+esc(c.plate):'')+(c.note?' • '+esc(c.note):'')+'</div></div><span style="display:flex;gap:5px;align-items:center;flex-wrap:wrap;"><input type="time" value="'+esc(sc.from||'09:00')+'" data-csch-from="'+esc(c.id)+'" class="search-inp" style="min-width:0;width:96px;padding:4px;" /><input type="time" value="'+esc(sc.to||'22:00')+'" data-csch-to="'+esc(c.id)+'" class="search-inp" style="min-width:0;width:96px;padding:4px;" /><button type="button" class="ico-btn '+(sc.enabled?'ok':'')+'" data-csch-tog="'+esc(c.id)+'">'+(sc.enabled?'Takvim Açık':'Takvimi Aç')+'</button><button type="button" class="ico-btn del" data-del-store-cour="'+esc(c.id)+'">Sil</button></span></div>'; }).join('') : '<div class="empty" style="padding:12px;">Henüz işletmeye ait dükkan kuryesi eklenmemiş.</div>') + '</div>';
+          const todayStart = new Date(); todayStart.setHours(0, 0, 0, 0);
+          const todayMs = todayStart.getTime();
+          const tickSvg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
+          const unassigned = orders.filter(o => o.orderType !== 'takeaway' && !o.tableNo && ['new','accepted','preparing','onway'].includes(o.status) && !o.courierName);
+          const readyCouriers = storeCouriers.filter(c => getCourierDutyStatus(c) === 'on_duty');
+          const cOpts = (readyCouriers.length ? readyCouriers : storeCouriers).map(c => {
+            const st = getCourierDutyStatus(c), ot = isCourierInOvertime(c);
+            const tag = st === 'on_duty' ? (ot ? ' (Fazla Mesai)' : '') : (' (' + COURIER_DUTY_META[st].label + ')');
+            return '<option value="'+esc(c.name)+'">'+esc(c.name)+tag+'</option>';
+          }).join('');
+
+          let totNormalDeliv = 0, totOtDeliv = 0, totActivePkgs = 0;
+          const cardStats = storeCouriers.map(c => {
+            const cActive = orders.filter(o => o.orderType !== 'takeaway' && !o.tableNo && o.courierName === c.name && ['new','accepted','preparing','onway','unreachable'].includes(o.status)).sort((a,b) => a.createdAt - b.createdAt);
+            const cDoneToday = orders.filter(o => o.orderType !== 'takeaway' && !o.tableNo && o.courierName === c.name && o.status === 'delivered' && (o.deliveredAt || o.createdAt) >= todayMs).sort((a,b) => (b.deliveredAt||b.createdAt) - (a.deliveredAt||a.createdAt));
+            const normalDelivs = cDoneToday.filter(o => isWithinCourierHours(c, o.deliveredAt || o.createdAt));
+            const otDelivs = cDoneToday.filter(o => !isWithinCourierHours(c, o.deliveredAt || o.createdAt));
+            totNormalDeliv += normalDelivs.length; totOtDeliv += otDelivs.length; totActivePkgs += cActive.length;
+            return { c, cActive, cDoneToday, normalDelivs, otDelivs, duty: getCourierTodayDutyStats(c) };
+          });
+
+          const unassignedCard = unassigned.length
+            ? '<div class="card"><div class="card-head"><div class="card-title">Kurye Bekleyen Adresler (' + unassigned.length + ')</div><span class="k-s">Aynı kuryeye birden fazla sipariş atayabilirsiniz</span></div>' +
+                unassigned.map(o => '<div class="z-row" style="gap:8px;flex-wrap:wrap;"><div style="min-width:0;flex:1;"><b>' + esc(o.code) + '</b> • ' + esc(o.customerName) + ' • <b>' + fmt(o.total) + '</b><div style="font-size:12px;color:var(--ink2);">' + esc(o.address) + '</div></div>' +
+                  (storeCouriers.length
+                    ? '<div style="display:flex;gap:5px;align-items:center;"><select data-pick-cour="'+esc(o.code)+'" class="search-inp" style="min-width:155px;padding:5px 8px;font-size:12px;">' + cOpts + '</select><button type="button" class="ico-btn ok" data-assign-one-cour="'+esc(o.code)+'" style="height:31px;">Kuryeye Ver</button></div>'
+                    : '<span class="stock-pill stock-low">Önce kurye ekleyin</span>') +
+                '</div>').join('') +
+              '</div>'
+            : '';
+
+          const courierCards = cardStats.length
+            ? cardStats.map(({ c, cActive, cDoneToday, normalDelivs, otDelivs, duty }) => {
+                const sc = c.schedule || { enabled:false, from:'09:00', to:'22:00', days:['mon','tue','wed','thu','fri','sat','sun'] };
+                const dSt = getCourierDutyStatus(c);
+                const inOtNow = isCourierInOvertime(c);
+                const selCls = dSt === 'on_duty' ? (inOtNow ? 'st-ot' : 'st-on') : (dSt === 'break' ? 'st-brk' : (dSt === 'on_leave' ? 'st-leave' : (dSt === 'sick' ? 'st-sick' : '')));
+                const cashToday = cDoneToday.reduce((s, o) => s + (o.pay === 'split' ? Number(o.splitCash||0) : (o.pay === 'cash' ? Number(o.total||0) : 0)), 0);
+                const maxCap = Number(c.maxPackages || 0);
+                let onwaySeq = 0;
+
+                // Teslimatsız nöbet / fazla mesai bekleme değerlendirmesi
+                let evalBar = '';
+                if (inOtNow && otDelivs.length === 0) {
+                  evalBar = '<div class="cour-eval-bar is-ot"><span><b>Fazla Mesai Beklemede:</b> Mesai dışı nöbet açık (' + fmtDurMin(duty.overtimeMin) + ') — henüz fazla mesai teslimatı yok.</span><button type="button" class="ico-btn warn" data-quick-off-cour="'+esc(c.id)+'">Nöbeti Kapat</button></div>';
+                } else if (!inOtNow && duty.overtimeMin > 0 && otDelivs.length === 0) {
+                  evalBar = '<div class="cour-eval-bar is-ot"><span><b>Fazla Mesai Değerlendirmesi:</b> Bugün mesai dışı <b>' + fmtDurMin(duty.overtimeMin) + '</b> nöbette kaldı • <b>0 teslimat</b>.</span></div>';
+                } else if (dSt === 'on_duty' && cDoneToday.length === 0 && cActive.length === 0) {
+                  evalBar = '<div class="cour-eval-bar"><span><b>Nöbette Beklemede:</b> Bugün nöbet açık (' + fmtDurMin(duty.normalMin) + ') — henüz teslimat yapılmadı.</span><button type="button" class="ico-btn" data-quick-off-cour="'+esc(c.id)+'">Mesai Dışı Yap</button></div>';
+                } else if (dSt !== 'on_duty' && duty.everOnDuty && cDoneToday.length === 0) {
+                  evalBar = '<div class="cour-eval-bar"><span><b>Günlük Değerlendirme:</b> Bugün <b>' + fmtDurMin(duty.normalMin + duty.overtimeMin) + '</b> nöbette kaldı ancak hiç teslimat yapılmadı.</span></div>';
+                }
+
+                const activeRows = cActive.map(o => {
+                  let stBadge = '', actBtn = '';
+                  if (o.status === 'onway') {
+                    onwaySeq++;
+                    stBadge = onwaySeq === 1
+                      ? '<span class="stock-pill" style="background:#dbeafe;color:#1d4ed8;">Yolda</span>'
+                      : '<span class="stock-pill stock-low">Sırada (#' + onwaySeq + ')</span>';
+                    actBtn = '<button type="button" class="ico-btn ok" data-ico-done="1" data-next-code="'+esc(o.code)+'" data-next-st="delivered" style="gap:4px;">' + tickSvg + ' Teslim Edildi</button>';
+                  } else if (o.status === 'unreachable') {
+                    stBadge = '<span class="stock-pill stock-out">Ulaşılamadı</span>';
+                    actBtn = '<button type="button" class="ico-btn warn" data-next-code="'+esc(o.code)+'" data-next-st="onway">Tekrar Çıkar</button>';
+                  } else {
+                    stBadge = '<span class="stock-pill stock-low">' + (o.status === 'preparing' ? 'Hazırlanıyor' : 'Bekliyor') + '</span>';
+                    actBtn = '<button type="button" class="ico-btn edit" data-next-code="'+esc(o.code)+'" data-next-st="onway">Yola Çıkar</button>';
+                  }
+                  const isActOt = !isWithinCourierHours(c, Date.now());
+                  return '<div class="z-row" style="gap:8px;flex-wrap:wrap;padding:8px 10px;border-radius:10px;background:var(--surface);border:1px solid var(--border);margin-bottom:6px;">' +
+                    '<div style="min-width:0;flex:1;">' +
+                      '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">' + stBadge + (isActOt?' <span class="cour-ot-pill">Fazla Mesai</span>':'') + ' <b>' + esc(o.code) + '</b> • ' + esc(o.customerName) + ' • <b style="color:#059669;">' + fmt(o.total) + '</b></div>' +
+                      '<div style="font-size:12px;color:var(--ink2);margin-top:2px;">' + esc(o.address) + '</div>' +
+                    '</div>' +
+                    '<div style="display:flex;gap:5px;align-items:center;">' + actBtn + '</div>' +
+                  '</div>';
+                }).join('');
+
+                const doneRows = cDoneToday.map(o => {
+                  const ts = o.deliveredAt || o.createdAt;
+                  const tm = new Date(ts).toLocaleTimeString('tr-TR', { hour:'2-digit', minute:'2-digit' });
+                  const wasOt = !isWithinCourierHours(c, ts);
+                  return '<div class="z-row" style="gap:8px;flex-wrap:wrap;padding:6px 10px;opacity:.82;">' +
+                    '<div style="display:flex;align-items:center;gap:7px;min-width:0;flex:1;">' +
+                      '<span style="color:#059669;display:inline-flex;">' + tickSvg + '</span>' +
+                      '<span style="min-width:0;"><b>' + esc(o.code) + '</b> • ' + esc(o.address) + ' <small style="color:var(--sub);">(' + esc(o.customerName) + ')</small></span>' +
+                    '</div>' +
+                    '<div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">' +
+                      (wasOt ? '<span class="cour-ot-pill">Fazla Mesai</span>' : '') +
+                      '<span class="stock-pill stock-ok" data-ico-done="1">Teslim Edildi • ' + tm + '</span>' +
+                      '<b>' + fmt(o.total) + '</b>' +
+                    '</div>' +
+                  '</div>';
+                }).join('');
+
+                const schedInfo = sc.enabled ? ('Mesai: ' + esc(sc.from||'09:00') + '–' + esc(sc.to||'22:00')) : 'Esnek Saat';
+                return '<div class="card">' +
+                  '<div class="card-head" style="margin-bottom:10px;gap:10px;">' +
+                    '<div style="min-width:0;flex:1;">' +
+                      '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">' +
+                        '<strong style="font-size:15px;">' + esc(c.name) + '</strong>' +
+                        (inOtNow ? '<span class="cour-ot-pill">Fazla Mesaide • ' + fmtDurMin(duty.overtimeMin) + '</span>' : '') +
+                        '<span class="stock-pill stock-ok">Mesai İçi: ' + normalDelivs.length + '</span>' +
+                        ((otDelivs.length > 0 || inOtNow || duty.overtimeMin > 0) ? '<span class="cour-ot-pill">Fazla Mesai: ' + otDelivs.length + ' teslimat' + (duty.overtimeMin > 0 ? ' • ' + fmtDurMin(duty.overtimeMin) : '') + '</span>' : '') +
+                        (cActive.length ? '<span class="stock-pill stock-low">Aktif: ' + cActive.length + (maxCap ? '/' + maxCap : '') + '</span>' : '') +
+                        (cashToday > 0 ? '<span class="stock-pill">Nakit: ' + fmt(cashToday) + '</span>' : '') +
+                      '</div>' +
+                      '<div style="font-size:11.5px;color:var(--sub);margin-top:3px;">' +
+                        schedInfo + (c.phone ? ' • Tel: ' + esc(c.phone) : '') + ' • ' + esc(c.vehicle||'motor') + (c.plate ? ' (' + esc(c.plate) + ')' : '') + (maxCap ? ' • Kapasite: ' + maxCap : '') + (c.statusNote ? ' • <b style="color:#2563eb;">' + esc(c.statusNote) + '</b>' : '') + (c.note ? ' • ' + esc(c.note) : '') +
+                      '</div>' +
+                    '</div>' +
+                    '<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;flex-shrink:0;">' +
+                      '<select class="cour-duty-sel '+selCls+'" data-cour-duty="'+esc(c.id)+'" title="Kurye durumunu değiştir">' +
+                        Object.entries(COURIER_DUTY_META).map(([k, m]) => '<option value="'+k+'"'+(dSt===k?' selected':'')+'>'+m.label+'</option>').join('') +
+                      '</select>' +
+                      '<button type="button" class="ico-btn edit" data-edit-store-cour="'+esc(c.id)+'" style="height:30px;">Düzenle</button>' +
+                      '<button type="button" class="ico-btn del" data-del-store-cour="'+esc(c.id)+'" style="height:30px;">Sil</button>' +
+                    '</div>' +
+                  '</div>' +
+                  evalBar +
+                  (activeRows || doneRows
+                    ? (activeRows ? '<div style="margin-bottom:6px;">' + activeRows + '</div>' : '') + (doneRows ? '<div style="border-top:1px solid var(--border);padding-top:6px;">' + doneRows + '</div>' : '')
+                    : (!evalBar ? '<div class="k-s" style="padding:6px 2px;">Bu kuryede bugün henüz teslimat kaydı yok.</div>' : '')) +
+                '</div>';
+              }).join('')
+            : '<div class="card"><div class="empty" style="padding:26px;">Henüz işletmeye ait kurye eklenmemiş. Sağ üstten <b>+ Yeni Dükkan Kuryesi</b> ekleyerek kendi kuryelerinizi ve günlük teslimat sayılarını takip edebilirsiniz.</div></div>';
+
+          return banners + topNav +
+            '<div class="ux-filterbar">' +
+              '<div class="ux-filterbar-grp" style="font-size:12.5px;">' +
+                '<strong>Kuryem — Günlük Takip</strong>' +
+                '<span class="stock-pill stock-ok">Mesai İçi: ' + totNormalDeliv + '</span>' +
+                (totOtDeliv > 0 ? '<span class="cour-ot-pill">Fazla Mesai: ' + totOtDeliv + '</span>' : '') +
+                '<span class="stock-pill stock-low">Aktif Paket: ' + totActivePkgs + '</span>' +
+              '</div>' +
+              '<button type="button" class="pill-btn primary" data-add-store-cour="1">+ Yeni Dükkan Kuryesi</button>' +
+            '</div>' +
+            unassignedCard + courierCards;
         }
         if (state.orderView === 'slots') {
           const slots = getStoreSlots(), slotsOn = st.slotsEnabled !== false;
@@ -8154,9 +8392,10 @@ setInterval(() => { try { ledgerSync(); v29ReviewScan(); } catch (e) {} }, 60000
 
       // #1 Urgent Order Card buttons
       document.getElementById('urgentAcceptBtn').addEventListener('click', async () => {
-        clearInterval(urgentTimerInt);
-        document.getElementById('urgentOrderModal').classList.remove('open');
-        if (state.urgentOrderCode) await updateOrderStatus(state.urgentOrderCode, 'preparing');
+        const cd = state.urgentOrderCode;
+        closeUrgentOrderCard();
+        const ord = cd ? myOrders().find(x => x.code === cd) : null;
+        if (ord && ord.status === 'new') await updateOrderStatus(cd, 'preparing');
       });
       document.getElementById('urgentBusyBtn').addEventListener('click', async () => {
         clearInterval(urgentTimerInt);
@@ -9136,6 +9375,9 @@ setInterval(() => { try { ledgerSync(); v29ReviewScan(); } catch (e) {} }, 60000
       document.getElementById('root').addEventListener('change', async e => {
         if (e.target.id==='autoAcceptChk'){await saveStoreFields({autoAccept:e.target.checked});toast('Otomatik kabul güncellendi.');}
         else if (e.target.id==='slotsEnabledChk'){await saveStoreFields({slotsEnabled:e.target.checked});toast(e.target.checked?'Teslimat slotu sınırı açıldı.':'Teslimat slotu sınırı kapatıldı.');render();}
+        else if (e.target.hasAttribute('data-cour-duty')){
+          await setCourierDutyStatus(e.target.getAttribute('data-cour-duty'), e.target.value);
+        }
         else if (e.target.id==='posUseCredChk'){state.posUseStoreCredit=e.target.checked;render();}
         else if (e.target.id==='termSwitchSel'){state.terminalId=e.target.value;localStorage.setItem(K.TERMINAL,state.terminalId);toast('🖥️ Işjeň terminal: '+state.terminalId);render();}
         else if (e.target.hasAttribute('data-stf-doc-exp')){ const sid2=e.target.getAttribute('data-stf-doc-exp'), s=state.staff.find(x=>String(x.id)===sid2); if(s){ s.docExpiry=e.target.value; saveJSON(K.STAFF,state.staff); toast('Belge bitiş tarihi kaydedildi.'); render(); } }
@@ -10479,16 +10721,24 @@ setInterval(() => { try { ledgerSync(); v29ReviewScan(); } catch (e) {} }, 60000
         if (el('[data-print-roll]')){printThermalDirect(el('[data-print-roll]').getAttribute('data-print-roll'));return;}
         if (el('[data-open-kart]')){openCustomerKartoteka(el('[data-open-kart]').getAttribute('data-open-kart'));return;}
         if (el('#exportDukanJsonBtn')){exportDukanJson();return;}
-        if (el('[data-assign-tour]')){
-          const dist = el('[data-assign-tour]').getAttribute('data-assign-tour'), cn = document.getElementById('routeCourSel')?.value || 'Umumy Kurýer';
-          let n = 0;
-          for (const o of myOrders().filter(o=>o.orderType!=='takeaway'&&!o.tableNo&&['new','accepted','preparing','onway'].includes(o.status))) {
-            const d = o.district || (o.address||'').split(',')[0].trim() || 'Merkez';
-            if (d === dist) { o.courierName = cn; n++; if(sb&&navigator.onLine) await sb.from('orders').update({courier_name:cn}).eq('code',o.code); }
+        if (el('[data-assign-one-cour]')){
+          const code = el('[data-assign-one-cour]').getAttribute('data-assign-one-cour');
+          const sel = document.querySelector('[data-pick-cour="'+code+'"]');
+          const cn = sel ? sel.value : '';
+          const o = myOrders().find(x => x.code === code);
+          if (!o || !cn) { toast('Önce bir dükkan kuryesi seçiniz.'); return; }
+          o.courierName = cn; o.courierScope = 'store';
+          if (['new','accepted','preparing'].includes(o.status)) { o.status = 'onway'; o.readyAt = Date.now(); }
+          saveJSON(K.ORDERS, state.orders); broadcastSync();
+          if (sb && navigator.onLine) {
+            const rC = await sb.from('orders').update({ courier_name:cn, courier_scope:'store', status:o.status, ready_at:new Date().toISOString() }).eq('code', o.code).eq('store_id', sid());
+            if (rC && rC.error) await sb.from('orders').update({ courier_name:cn, status:o.status }).eq('code', o.code).eq('store_id', sid());
           }
-          saveJSON(K.ORDERS, state.orders); await logAudit('Tur gruplama', dist + ' (' + n + ' sargyt) → ' + cn);
-          toast('🛵 ' + dist + ': ' + n + ' sargyt ' + cn + ' turyna berildi ✓'); render(); return;
+          await logAudit('Dükkan kuryesine verildi', o.code + ' → ' + cn);
+          toast(o.code + ' kuryeye verildi: ' + cn); render(); return;
         }
+        if (el('[data-edit-store-cour]')){ openEditCourierModal(el('[data-edit-store-cour]').getAttribute('data-edit-store-cour')); return; }
+        if (el('[data-quick-off-cour]')){ await setCourierDutyStatus(el('[data-quick-off-cour]').getAttribute('data-quick-off-cour'), 'off_duty'); return; }
         if (el('[data-del-slot]')){const sls=[...getStoreSlots()];sls.splice(Number(el('[data-del-slot]').getAttribute('data-del-slot')),1);await saveStoreFields({timeSlots:sls});render();return;}
         if (el('[data-sub-create]')){
           const id = el('[data-sub-create]').getAttribute('data-sub-create'), x = mySubs().find(s=>String(s.id)===id); if (!x) return;
@@ -10883,6 +11133,154 @@ setInterval(() => { try { ledgerSync(); v29ReviewScan(); } catch (e) {} }, 60000
         if (el('#backupJsonBtn') || el('[data-backup-json]')){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({products:myProducts(),coupons:myCoupons(),suppliers:mySuppliers(),credits:myCredits()},null,2)],{type:'application/json'}));a.download='sahermarket_backup_'+sid()+'.json';a.click();state.lastBackupAt=Date.now();localStorage.setItem(K.LAST_BACKUP,String(state.lastBackupAt));mirrorAllToIdb();toast('JSON Backup + IndexedDB saklandy ✓');render();return;}
         if (el('#exportCsvBtn')){const rows=[['Kod','Sene','Müşderi','Jemi']];myOrders().forEach(o=>rows.push([o.code,new Date(o.createdAt).toLocaleString('tr-TR'),o.customerName,o.total]));const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.join(',')).join('\n')],{type:'text/csv'}));a.download='hasabat.csv';a.click();}
       });
+
+/* ===== KURYEM: DURUM, FAZLA MESAİ VE DÜZENLEME MOTORU ===== */
+const COURIER_DUTY_META = {
+  on_duty:  { label: 'Nöbette' },
+  break:    { label: 'Molada' },
+  off_duty: { label: 'Mesai Dışı' },
+  on_leave: { label: 'İzinli' },
+  sick:     { label: 'Raporlu' }
+};
+const _COUR_DAY_KEYS = ['sun','mon','tue','wed','thu','fri','sat'];
+function _courTodayKey() {
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+function isWithinCourierHours(c, ts) {
+  const sc = c && c.schedule;
+  if (!sc || !sc.enabled) return true;
+  const d = new Date(ts || Date.now());
+  const days = Array.isArray(sc.days) && sc.days.length ? sc.days : _COUR_DAY_KEYS;
+  if (!days.includes(_COUR_DAY_KEYS[d.getDay()])) return false;
+  const toMin = s => { const p = String(s||'00:00').split(':'); return (Number(p[0])||0)*60 + (Number(p[1])||0); };
+  const cur = d.getHours()*60 + d.getMinutes(), f = toMin(sc.from || '09:00'), t = toMin(sc.to || '22:00');
+  if (f === t) return true;
+  return f < t ? (cur >= f && cur <= t) : (cur >= f || cur <= t);
+}
+function getCourierDutyStatus(c) {
+  if (c && c.dutyStatus && COURIER_DUTY_META[c.dutyStatus]) return c.dutyStatus;
+  return isWithinCourierHours(c, Date.now()) ? 'on_duty' : 'off_duty';
+}
+function isCourierInOvertime(c) {
+  return getCourierDutyStatus(c) === 'on_duty' && !isWithinCourierHours(c, Date.now());
+}
+function fmtDurMin(mins) {
+  const m = Math.max(0, Math.round(Number(mins || 0)));
+  if (m < 1) return '<1 dk';
+  if (m < 60) return m + ' dk';
+  const h = Math.floor(m / 60), r = m % 60;
+  return r ? (h + ' sa ' + r + ' dk') : (h + ' sa');
+}
+function getCourierTodayDutyStats(c) {
+  const tk = _courTodayKey();
+  const startOfDay = new Date(); startOfDay.setHours(0, 0, 0, 0);
+  const dayStartMs = startOfDay.getTime(), now = Date.now();
+  const log = (c.dutyLogs && c.dutyLogs[tk]) || null;
+  const intervals = log && Array.isArray(log.intervals) ? log.intervals : [];
+  let normalMin = 0, overtimeMin = 0;
+  intervals.forEach(iv => {
+    const s = Math.max(dayStartMs, Number(iv.from || 0));
+    const e = Math.min(now, iv.to ? Number(iv.to) : now);
+    if (e <= s) return;
+    const step = 60000;
+    for (let t = s; t < e; t += step) {
+      const weight = Math.min(step, e - t) / 60000;
+      if (isWithinCourierHours(c, t)) normalMin += weight;
+      else overtimeMin += weight;
+    }
+  });
+  return {
+    normalMin: Math.round(normalMin),
+    overtimeMin: Math.round(overtimeMin),
+    everOnDuty: intervals.length > 0 || getCourierDutyStatus(c) === 'on_duty'
+  };
+}
+async function setCourierDutyStatus(cid, newStatus) {
+  const c = state.couriers.find(x => String(x.id) === String(cid));
+  if (!c || !COURIER_DUTY_META[newStatus]) return;
+  const tk = _courTodayKey(), now = Date.now();
+  c.dutyLogs = c.dutyLogs || {};
+  c.dutyLogs[tk] = c.dutyLogs[tk] || { intervals: [] };
+  const ivs = c.dutyLogs[tk].intervals;
+  const prev = getCourierDutyStatus(c);
+  if (newStatus === 'on_duty') {
+    if (!ivs.length || ivs[ivs.length - 1].to !== null) ivs.push({ from: now, to: null });
+  } else if (prev === 'on_duty' || (ivs.length && ivs[ivs.length - 1].to === null)) {
+    ivs.forEach(iv => { if (iv.to === null) iv.to = now; });
+  }
+  c.dutyStatus = newStatus;
+  c.active = (newStatus === 'on_duty');
+  saveJSON(K.COURIERS, state.couriers);
+  if (sb && navigator.onLine) {
+    sb.from('couriers').update({ active: c.active }).eq('id', c.id).then(() => {});
+  }
+  const otWarn = (newStatus === 'on_duty' && !isWithinCourierHours(c, now));
+  await logAudit('Kurye durumu', c.name + ' → ' + COURIER_DUTY_META[newStatus].label + (otWarn ? ' (Fazla Mesai)' : ''));
+  toast(otWarn ? (c.name + ' mesai saatleri dışında Nöbette açıldı (Fazla Mesai takibi başladı).') : (c.name + ': ' + COURIER_DUTY_META[newStatus].label));
+  render();
+}
+function openEditCourierModal(cid) {
+  const c = state.couriers.find(x => String(x.id) === String(cid));
+  if (!c) return;
+  const sc = c.schedule || { enabled: false, from: '09:00', to: '22:00', days: ['mon','tue','wed','thu','fri','sat','sun'] };
+  document.getElementById('ecId').value = c.id;
+  document.getElementById('ecTitle').textContent = 'Kurye Düzenle — ' + c.name;
+  document.getElementById('ecName').value = c.name || '';
+  document.getElementById('ecPhone').value = c.phone || '';
+  document.getElementById('ecVehicle').value = c.vehicle || 'motor';
+  document.getElementById('ecPlate').value = c.plate || '';
+  document.getElementById('ecMaxPkg').value = c.maxPackages || 3;
+  document.getElementById('ecDutyStatus').value = getCourierDutyStatus(c);
+  document.getElementById('ecEmergency').value = c.emergencyPhone || '';
+  document.getElementById('ecSchedOn').checked = !!sc.enabled;
+  document.getElementById('ecFrom').value = sc.from || '09:00';
+  document.getElementById('ecTo').value = sc.to || '22:00';
+  const days = Array.isArray(sc.days) && sc.days.length ? sc.days : ['mon','tue','wed','thu','fri','sat','sun'];
+  document.querySelectorAll('#ecDaysBox input[type="checkbox"]').forEach(chk => { chk.checked = days.includes(chk.value); });
+  document.getElementById('ecStatusNote').value = c.statusNote || '';
+  document.getElementById('ecNote').value = c.note || '';
+  document.getElementById('editCourierModal').classList.add('open');
+}
+document.getElementById('editCourierForm')?.addEventListener('submit', async e => {
+  e.preventDefault();
+  const cid = document.getElementById('ecId').value;
+  const c = state.couriers.find(x => String(x.id) === String(cid));
+  if (!c) return;
+  const oldName = c.name;
+  const newName = document.getElementById('ecName').value.trim();
+  if (!newName) return;
+  const days = [...document.querySelectorAll('#ecDaysBox input:checked')].map(i => i.value);
+  c.name = newName;
+  c.phone = document.getElementById('ecPhone').value.trim();
+  c.vehicle = document.getElementById('ecVehicle').value || 'motor';
+  c.plate = document.getElementById('ecPlate').value.trim();
+  c.maxPackages = Math.max(1, Number(document.getElementById('ecMaxPkg').value || 3));
+  c.emergencyPhone = document.getElementById('ecEmergency').value.trim();
+  c.statusNote = document.getElementById('ecStatusNote').value.trim();
+  c.note = document.getElementById('ecNote').value.trim();
+  c.schedule = {
+    enabled: !!document.getElementById('ecSchedOn').checked,
+    from: document.getElementById('ecFrom').value || '09:00',
+    to: document.getElementById('ecTo').value || '22:00',
+    days: days.length ? days : ['mon','tue','wed','thu','fri','sat','sun']
+  };
+  const newDuty = document.getElementById('ecDutyStatus').value || 'on_duty';
+  if (oldName && oldName !== newName) {
+    state.orders.forEach(o => { if (o.courierName === oldName) o.courierName = newName; });
+    saveJSON(K.ORDERS, state.orders);
+  }
+  await setCourierDutyStatus(c.id, newDuty);
+  if (sb && navigator.onLine) {
+    const r = await sb.from('couriers').update({ name: c.name, phone: c.phone, vehicle: c.vehicle, plate: c.plate, note: c.note, active: c.active }).eq('id', c.id);
+    if (r && r.error) sb.from('couriers').update({ name: c.name, phone: c.phone }).eq('id', c.id).then(() => {});
+  }
+  document.getElementById('editCourierModal').classList.remove('open');
+  toast('Kurye bilgileri güncellendi.');
+  render();
+});
+
+/* ===== v30 BİRLEŞİK OLAYLAR ===== */
 
 /* ===== v30 BİRLEŞİK OLAYLAR ===== */
 const XRT = document.getElementById('root');
