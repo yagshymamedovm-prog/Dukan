@@ -692,8 +692,8 @@
     .dd-sub{border:1px solid var(--border);border-radius:9px;margin:2px 0;background:var(--surface)}
     .dd-sub>summary{list-style:none;cursor:pointer;padding:7px 10px;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:6px}
     .dd-sub>summary::-webkit-details-marker{display:none}
-    .dd-sub-opts{display:flex;flex-wrap:wrap;gap:4px;padding:0 8px 8px}
-    .dd-sub-opts .ico-btn{flex:1;min-width:58px;justify-content:center;height:26px;font-size:11px}
+    .dd-sub-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(74px,1fr));gap:5px;padding:2px 8px 8px}
+    .dd-sub-opts .ico-btn{width:100%;min-width:0;justify-content:center;height:28px;padding:0 7px;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .combo-wrap{position:relative}
     .combo-list{position:absolute;left:0;right:0;top:100%;z-index:60;max-height:210px;overflow-y:auto;background:var(--card);border:1.5px solid var(--accent);border-radius:10px;box-shadow:0 12px 28px rgba(15,23,42,.22);display:none;margin-top:4px}
     .combo-list.open{display:block}
@@ -726,7 +726,7 @@
     .ux-tip{position:fixed;z-index:10050;pointer-events:none;background:#0f172a;color:#f8fafc;font-size:11.5px;font-weight:700;padding:5px 9px;border-radius:7px;box-shadow:0 8px 20px rgba(15,23,42,.28);white-space:nowrap;opacity:0;transform:translate(-50%,-4px);transition:opacity .12s ease,transform .12s ease}
     .ux-tip.show{opacity:1;transform:translate(-50%,0)}
     body.theme-dark .ux-tip{background:#f8fafc;color:#0f172a}
-    .more-dd-item{width:100%;border:none;background:transparent;color:var(--ink);text-align:left;padding:7px 10px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px;text-decoration:none}
+    .more-dd-item{width:100%;border:none;background:transparent;color:var(--ink);text-align:left;padding:7px 10px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:flex-start;gap:9px;text-decoration:none}
     .more-dd-item:hover{background:var(--soft);color:var(--accent)}
     .more-dd-item.danger{color:#dc2626}
     .more-dd-item.danger:hover{background:#fee2e2;color:#b91c1c}
@@ -773,6 +773,42 @@
     .day-chip-row{display:flex;gap:5px;flex-wrap:wrap;margin-top:4px}
     .day-chip{display:inline-flex;align-items:center;gap:4px;padding:5px 9px;border-radius:8px;border:1px solid var(--border);background:var(--surface);font-size:11.5px;font-weight:700;cursor:pointer;user-select:none}
     .day-chip input{margin:0}
+    .cmode-card{background:var(--card);border:1px solid var(--border);border-radius:13px;padding:13px 14px;margin-bottom:13px}
+    .cmode-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:0}
+    .cmode-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:11px;padding-top:11px;border-top:1px solid var(--border)}
+    .cmode-opt{position:relative;text-align:left;padding:11px 12px;border-radius:11px;border:1.5px solid var(--border);background:var(--surface);cursor:pointer;display:flex;flex-direction:column;gap:4px;transition:border-color .15s,background .15s,box-shadow .15s}
+    .cmode-opt:hover{border-color:var(--border-hi);background:var(--card)}
+    .cmode-opt.active{border-color:var(--accent);background:rgba(15,118,110,.08);box-shadow:0 0 0 1px rgba(15,118,110,.18)}
+    .cmode-opt-top{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:13px;font-weight:800;color:var(--ink)}
+    .cmode-opt-desc{font-size:11.5px;line-height:1.4;color:var(--sub);font-weight:500}
+    .cmode-opt.active .cmode-opt-desc{color:var(--ink2)}
+    .cmode-dot{width:17px;height:17px;border-radius:50%;border:2px solid var(--border-hi);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;font-size:10px;font-weight:900;color:#fff}
+    .cmode-opt.active .cmode-dot{border-color:var(--accent);background:var(--accent)}
+    @media(max-width:920px){.cmode-grid{grid-template-columns:1fr}}
+  /* Üst Çubuk (Topbar) Modern 4'lü Düzen */
+    .tb-actions{display:flex;align-items:center;gap:7px;flex-wrap:nowrap}
+    .tb-sep{width:1px;height:20px;background:var(--border);margin:0 1px;flex-shrink:0}
+    .tb-search{height:34px;min-width:176px;padding:0 9px 0 11px;border-radius:9px;border:1px solid var(--border-hi);background:var(--surface);color:var(--sub);font-size:12px;font-weight:600;display:inline-flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;transition:.14s}
+    .tb-search:hover{border-color:var(--accent);color:var(--ink);background:var(--card)}
+    .tb-search-l{display:inline-flex;align-items:center;gap:7px}
+    .tb-kbd{font-size:10px;font-weight:700;padding:2px 6px;border-radius:5px;border:1px solid var(--border);background:var(--card);color:var(--muted);letter-spacing:.02em}
+    .tb-status{height:34px;padding:0 11px;border-radius:9px;font-size:12px;font-weight:700;display:inline-flex;align-items:center;gap:7px;cursor:pointer;border:1px solid var(--border);background:var(--card);color:var(--ink);white-space:nowrap;transition:.14s}
+    .tb-status.is-open{background:#ecfdf5;border-color:#a7f3d0;color:#047857}
+    .tb-status.is-busy{background:#fefce8;border-color:#fde047;color:#a16207}
+    .tb-status.is-closed{background:#fef2f2;border-color:#fecaca;color:#b91c1c}
+    body.theme-dark .tb-status.is-open{background:rgba(16,185,129,.16);border-color:rgba(16,185,129,.38);color:#34d399}
+    body.theme-dark .tb-status.is-busy{background:rgba(249,115,22,.18);border-color:rgba(249,115,22,.4);color:#fdba74}
+    body.theme-dark .tb-status.is-closed{background:rgba(239,68,68,.18);border-color:rgba(239,68,68,.4);color:#fca5a5}
+    .tb-dot{width:7px;height:7px;border-radius:50%;background:currentColor;flex-shrink:0}
+    .tb-ico-btn{position:relative;width:34px;height:34px;padding:0;border-radius:9px;border:1px solid var(--border);background:var(--card);color:var(--ink2);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:.14s}
+    .tb-ico-btn:hover{border-color:var(--border-hi);background:var(--card-hover);color:var(--ink)}
+    .tb-ico-btn .bell-badge{position:absolute;top:-4px;right:-4px;margin:0;min-width:16px;height:16px;padding:0 4px;font-size:9.5px;display:inline-flex;align-items:center;justify-content:center;border:2px solid var(--card)}
+    .tb-menu-btn{height:34px;padding:0 11px;border-radius:9px;border:1px solid var(--border);background:var(--card);color:var(--ink2);font-size:12px;font-weight:700;display:inline-flex;align-items:center;gap:6px;cursor:pointer;transition:.14s}
+    .tb-menu-btn:hover{border-color:var(--border-hi);background:var(--card-hover);color:var(--ink)}
+    .tb-lang-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:2px}
+    .tb-lang-seg button{height:28px;border:1px solid var(--border);border-radius:7px;background:var(--surface);color:var(--sub);font-size:11.5px;font-weight:700;cursor:pointer;transition:.12s}
+    .tb-lang-seg button.active{background:var(--grad);color:#fff;border-color:transparent}
+    @media(max-width:720px){.tb-search{min-width:auto;padding:0 9px}.tb-search-txt,.tb-kbd,.tb-sep{display:none}}
   </style>
 </head>
 <body>
@@ -1097,8 +1133,9 @@
               <option value="sick">Raporlu</option>
             </select>
           </div>
-          <div class="field"><label>Acil Durum Tel (İsteğe bağlı)</label><input id="ecEmergency" placeholder="Yakın telefonu" /></div>
+          <div class="field"><label>Kurye Site Giriş PIN (4 hane)</label><input id="ecLoginPin" maxlength="6" placeholder="Örn: 4821" /></div>
         </div>
+        <div class="field" style="margin-top:6px;"><label>Acil Durum Tel (İsteğe bağlı)</label><input id="ecEmergency" placeholder="Yakın telefonu" /></div>
         <div class="card" style="background:var(--surface);padding:10px 12px;margin:10px 0;">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
             <div>
@@ -2424,7 +2461,8 @@ return;
           subs:           ['restaurant','market'],
           suppliers:      ['market','hardware','restaurant','florist','bakery'],
           wholesale:      ['market','hardware'],
-          stock_tracking: ['market','hardware','florist']
+          stock_tracking: ['market','hardware','florist'],
+          staff_roles:    []
         };
         return !rules[key] || rules[key].includes(tp);
       }
@@ -3676,16 +3714,7 @@ return;
       }
 
       function isCourierOnShift(c) {
-        if (!c || c.status !== 'active') return false;
-        const sch = c.schedule;
-        if (!sch || !sch.enabled) return true;
-        const now = new Date();
-        const dKey = (WEEK_DAYS.find(x => x.jsDay === now.getDay()) || WEEK_DAYS[0]).k;
-        if (Array.isArray(sch.days) && sch.days.length && !sch.days.includes(dKey)) return false;
-        const curHm = String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0');
-        if (sch.from && curHm < sch.from) return false;
-        if (sch.to && curHm > sch.to) return false;
-        return true;
+        return !!c && getCourierDutyStatus(c) === 'on_duty';
       }
 
       function getCustAddrs(phone) {
@@ -5144,12 +5173,13 @@ return;
               minOrder:Number(r.min_order||0), deliveryFee:Number(r.delivery_fee||0), freeDeliveryOver:Number(r.free_delivery_over||0),
               eta:r.eta||loc.eta||'25–40 dk', busyExtraMin:Number(r.busy_extra_min||0), announcement:r.announcement||'', autoAccept:!!r.auto_accept,
               autoCourierAssign: loc.autoCourierAssign !== undefined ? loc.autoCourierAssign : true,
+              courierMode: r.courier_mode || loc.courierMode || 'store',
               pauseUntil: r.pause_until || loc.pauseUntil || null,
               weeklyHours: r.weekly_hours || loc.weeklyHours || defaultWeeklyHours(),
               referralEnabled: loc.referralEnabled !== undefined ? loc.referralEnabled : true,
               referralReward: loc.referralReward || 15,
               referralMinOrder: loc.referralMinOrder || 40,
-              autoReportCfg: loc.autoReportCfg || { enabled:true, day:0, hour:'21:00', email:r.owner_email||'', webhook:'' }, hourlyCap: loc.hourlyCap||0, hourlyPauseMin: loc.hourlyPauseMin||20, cashLimit: loc.cashLimit!==undefined?loc.cashLimit:5000, terminalCount: Number(loc.terminalCount||1), partnersEnabled: !!loc.partnersEnabled, categorySla: loc.categorySla||'Esasy:15, Pizza:20, Tamdyr:10, Market:15', courierTier: loc.courierTier||{autoEnabled:true,nearRate:8,farRate:15,rainBonus:5,farZones:'Bagyr, Köşi, Änew, Mir 7, Berzengi'}, timeSlots: Array.isArray(loc.timeSlots)&&loc.timeSlots.length?loc.timeSlots:[{label:'09:00–12:00',max:10},{label:'12:00–15:00',max:8},{label:'15:00–18:00',max:8},{label:'18:00–19:00',max:6},{label:'19:00–20:00',max:8},{label:'20:00–22:00',max:6}], packagingCost: loc.packagingCost!==undefined?loc.packagingCost:2, stampTarget: loc.stampTarget||10, bagFeeEnabled:!!loc.bagFeeEnabled, bagFeePrice:loc.bagFeePrice!==undefined?loc.bagFeePrice:1, bagFeeMinTotal:loc.bagFeeMinTotal!==undefined?loc.bagFeeMinTotal:20, bagFeeName:loc.bagFeeName||'Poşet / Gutu', minShelfLifePct:loc.minShelfLifePct||50, teamBonus100:loc.teamBonus100||20, teamBonus120:loc.teamBonus120||40, cashbackEnabled:loc.cashbackEnabled!==false, cashbackBronze:loc.cashbackBronze||2, cashbackSilver:loc.cashbackSilver||3.5, cashbackGold:loc.cashbackGold||5, kioskEnabled:!!loc.kioskEnabled, enabledModules:loc.enabledModules||null, brandColor:loc.brandColor||'#059669', staffCommPct:loc.staffCommPct!==undefined?loc.staffCommPct:2, morningGoal:loc.morningGoal||800, eveningGoal:loc.eveningGoal||1000, bankCommPct: loc.bankCommPct!==undefined?loc.bankCommPct:1.8, commissionRate: Number(r.commission_rate||loc.commissionRate||5), deliveryZones: Array.isArray(r.delivery_zones)&&r.delivery_zones.length?r.delivery_zones:(loc.deliveryZones||[]), receiptCfg: loc.receiptCfg||{width:'80mm',header:'',footer:'Bizi saýlanyňyz üçin sag boluň!',wifi:'',showQr:true},
+              autoReportCfg: loc.autoReportCfg || { enabled:true, day:0, hour:'21:00', email:r.owner_email||'', webhook:'' }, hourlyCap: loc.hourlyCap||0, hourlyPauseMin: loc.hourlyPauseMin||20, cashLimit: loc.cashLimit!==undefined?loc.cashLimit:5000, terminalCount: Number(loc.terminalCount||1), partnersEnabled: !!loc.partnersEnabled, categorySla: loc.categorySla||'Esasy:15, Pizza:20, Tamdyr:10, Market:15', courierTier: loc.courierTier||{autoEnabled:true,nearRate:8,farRate:15,rainBonus:5,farZones:'Bagyr, Köşi, Änew, Mir 7, Berzengi'}, slotsEnabled: r.slots_enabled !== undefined ? !!r.slots_enabled : !!loc.slotsEnabled, timeSlots: (Array.isArray(r.time_slots)&&r.time_slots.length ? r.time_slots : (Array.isArray(loc.timeSlots)&&loc.timeSlots.length ? loc.timeSlots : [{label:'09:00–12:00',max:10},{label:'12:00–15:00',max:8},{label:'15:00–18:00',max:8},{label:'18:00–19:00',max:6},{label:'19:00–20:00',max:8},{label:'20:00–22:00',max:6}])), packagingCost: loc.packagingCost!==undefined?loc.packagingCost:2, stampTarget: loc.stampTarget||10, bagFeeEnabled:!!loc.bagFeeEnabled, bagFeePrice:loc.bagFeePrice!==undefined?loc.bagFeePrice:1, bagFeeMinTotal:loc.bagFeeMinTotal!==undefined?loc.bagFeeMinTotal:20, bagFeeName:loc.bagFeeName||'Poşet / Gutu', minShelfLifePct:loc.minShelfLifePct||50, teamBonus100:loc.teamBonus100||20, teamBonus120:loc.teamBonus120||40, cashbackEnabled:loc.cashbackEnabled!==false, cashbackBronze:loc.cashbackBronze||2, cashbackSilver:loc.cashbackSilver||3.5, cashbackGold:loc.cashbackGold||5, kioskEnabled:!!loc.kioskEnabled, enabledModules:loc.enabledModules||null, brandColor:loc.brandColor||'#059669', staffCommPct:loc.staffCommPct!==undefined?loc.staffCommPct:2, morningGoal:loc.morningGoal||800, eveningGoal:loc.eveningGoal||1000, bankCommPct: loc.bankCommPct!==undefined?loc.bankCommPct:1.8, commissionRate: Number(r.commission_rate||loc.commissionRate||5), deliveryZones: Array.isArray(r.delivery_zones)&&r.delivery_zones.length?r.delivery_zones:(loc.deliveryZones||[]), receiptCfg: loc.receiptCfg||{width:'80mm',header:'',footer:'Bizi saýlanyňyz üçin sag boluň!',wifi:'',showQr:true},
               loyaltyEnabled:!!r.loyalty_enabled, loyaltyConfig:r.loyalty_config||{target:5,type:'percent',value:15,days:14},
               weatherMode:!!r.weather_mode, dailyGoal:Number(r.daily_goal||1500), monthlyGoal:Number(r.monthly_goal||35000),
               freeGiftOver:Number(r.free_gift_over||0), freeGiftText:r.free_gift_text||'', firstOrderDiscount:Number(r.first_order_discount||0),
@@ -5170,7 +5200,28 @@ return;
         if (blR.data) state.bills = blR.data.map(r => ({ id:r.id, storeId:r.store_id, title:r.title, amount:Number(r.amount), paidMonth:r.paid_month||'' }));
         if (inqR.data) state.inquiries = inqR.data.map(r => ({ id:r.id, storeId:r.store_id, productId:r.product_id||'', customerName:r.customer_name||'Müşteri', customerPhone:r.customer_phone||'', message:r.message||r.question||'', photoUrl:r.photo_url||'', reply:r.reply||r.answer||'', status:r.status||((r.reply||r.answer)?'answered':'open'), createdAt:new Date(r.created_at).getTime() }));
         if (abR.data) state.abandoned = abR.data.map(r => ({ id:r.id, storeId:r.store_id, items:r.items||[], total:Number(r.total||0), createdAt:new Date(r.created_at).getTime() }));
-        if (curR.data) state.couriers = curR.data.map(c => ({ ...c, storeId:c.store_id||c.storeId||'', courierScope:c.courier_scope||c.courierScope||(c.store_id===id?'store':'sarga') }));
+        if (curR.data) {
+          const locCMap = Object.fromEntries((state.couriers || []).map(x => [String(x.id), x]));
+          const mapped = curR.data.map(c => {
+            const lc = locCMap[String(c.id)] || {};
+            return {
+              ...lc, ...c,
+              storeId: c.store_id || lc.storeId || '',
+              courierScope: c.courier_scope || lc.courierScope || (c.store_id === id ? 'store' : 'sarga'),
+              dutyStatus: c.duty_status || lc.dutyStatus || (c.active === false ? 'off_duty' : 'on_duty'),
+              schedule: (c.schedule && Object.keys(c.schedule).length) ? c.schedule : (lc.schedule || { enabled:false, from:'09:00', to:'22:00', days:['mon','tue','wed','thu','fri','sat','sun'] }),
+              maxPackages: Number(c.max_packages || lc.maxPackages || 3),
+              loginPin: c.login_pin || lc.loginPin || '',
+              statusNote: c.status_note || lc.statusNote || '',
+              emergencyPhone: c.emergency_phone || lc.emergencyPhone || '',
+              dutyLogs: lc.dutyLogs || {}
+            };
+          });
+          const srvIds = new Set(mapped.map(x => String(x.id)));
+          const localOnly = (state.couriers || []).filter(x => x.storeId === id && x.courierScope === 'store' && !srvIds.has(String(x.id)) && x._localPending);
+          state.couriers = [...localOnly, ...mapped];
+          saveJSON(K.COURIERS, state.couriers);
+        }
         if (payR && payR.data && payR.data.length) { state.payouts = payR.data.map(r => ({ id:r.id, storeId:r.store_id, code:r.order_code, gross:Number(r.gross||0), fee:Number(r.fee||0), net:Number(r.net||0), status:r.status||'pending', due:r.due_date||'—', paidAt:r.paid_at?new Date(r.paid_at).getTime():null, ts:new Date(r.created_at).getTime() })); saveJSON(K.PAYOUT, state.payouts); }
         if (pcR && pcR.data && pcR.data.length) { state.platformCampaigns = pcR.data.map(c => ({ id:c.id, title:c.title, badge:c.badge||'Kampanya', discountPct:Number(c.discount_pct||10), minOrder:Number(c.min_order||40), codePrefix:c.code_prefix||'SRG', commissionCut:c.commission_cut||'Platform Desteği', desc:c.description||'' })); }
         if (pcjR && pcjR.data) { const jm = {}; pcjR.data.forEach(j => { if (j.joined) jm[j.campaign_id] = { joined:true, couponCode:j.coupon_code||'', joinedAt:new Date(j.joined_at).getTime() }; }); state.joinedPlatCamps[id] = jm; saveJSON(K.PLAT_CAMPS, state.joinedPlatCamps); }
@@ -5226,7 +5277,7 @@ return;
         if (idx === -1) { state.stores.push({ id:sid(), isOpen:true }); idx = state.stores.length - 1; }
         state.stores[idx] = { ...state.stores[idx], ...patch }; saveJSON(K.STORES, state.stores); broadcastSync();
         if (sb && navigator.onLine) {
-          const map = {}, keys = { isOpen:'is_open', is24h:'is_24h', city:'city', branchGroup:'branch_group', pauseUntil:'pause_until', weeklyHours:'weekly_hours', deliveryZones:'delivery_zones', eta:'eta', busyExtraMin:'busy_extra_min', autoAccept:'auto_accept', autoCourierAssign:'auto_courier_assign', loyaltyEnabled:'loyalty_enabled', loyaltyConfig:'loyalty_config', weatherMode:'weather_mode', dailyGoal:'daily_goal', monthlyGoal:'monthly_goal', freeGiftOver:'free_gift_over', freeGiftText:'free_gift_text', firstOrderDiscount:'first_order_discount', birthdayDiscount:'birthday_discount', name:'name', phone:'phone', announcement:'announcement', minOrder:'min_order', deliveryFee:'delivery_fee', freeDeliveryOver:'free_delivery_over', logoUrl:'logo_url', coverUrl:'cover_url', bakingNextAt:'baking_next_at', bagFeeEnabled:'bag_fee_enabled', bagFeePrice:'bag_fee_price', bagFeeMinTotal:'bag_fee_min_total', features:'features', rfmMode:'rfm_mode', happyHour:'happy_hour', receiptCfg:'receipt_cfg', holidayAutoToggle:'holiday_auto_toggle', slaEscalationMin:'sla_escalation_min', courierPayCfg:'courier_pay_cfg' };
+          const map = {}, keys = { isOpen:'is_open', is24h:'is_24h', city:'city', branchGroup:'branch_group', pauseUntil:'pause_until', weeklyHours:'weekly_hours', deliveryZones:'delivery_zones', timeSlots:'time_slots', slotsEnabled:'slots_enabled', eta:'eta', busyExtraMin:'busy_extra_min', autoAccept:'auto_accept', autoCourierAssign:'auto_courier_assign', courierMode:'courier_mode', loyaltyEnabled:'loyalty_enabled', loyaltyConfig:'loyalty_config', weatherMode:'weather_mode', dailyGoal:'daily_goal', monthlyGoal:'monthly_goal', freeGiftOver:'free_gift_over', freeGiftText:'free_gift_text', firstOrderDiscount:'first_order_discount', birthdayDiscount:'birthday_discount', name:'name', phone:'phone', announcement:'announcement', minOrder:'min_order', deliveryFee:'delivery_fee', freeDeliveryOver:'free_delivery_over', logoUrl:'logo_url', coverUrl:'cover_url', bakingNextAt:'baking_next_at', bagFeeEnabled:'bag_fee_enabled', bagFeePrice:'bag_fee_price', bagFeeMinTotal:'bag_fee_min_total', features:'features', rfmMode:'rfm_mode', happyHour:'happy_hour', receiptCfg:'receipt_cfg', holidayAutoToggle:'holiday_auto_toggle', slaEscalationMin:'sla_escalation_min', courierPayCfg:'courier_pay_cfg' };
           for (const k in patch) if (keys[k]) map[keys[k]] = patch[k];
           if (Object.keys(map).length) await sb.from('stores').update(map).eq('id', sid());
         }
@@ -5271,16 +5322,26 @@ return;
         saveJSON(K.ORDERS, state.orders); broadcastSync();
         if (sb && navigator.onLine) { const rOrd = await sb.from('orders').update(upd).eq('code', code).eq('store_id', sid()); if (rOrd && rOrd.error) await sb.from('orders').update({ status:newStatus }).eq('code', code).eq('store_id', sid()); }
         if (newStatus === 'preparing' && o.orderType !== 'takeaway' && !o.tableNo) {
-          if (currentStore()?.autoCourierAssign && !o.courierName) await assignBestCourier(o, true);
+          const stMode = currentStore()?.courierMode || 'store';
+          const activeOwnCouriers = myStoreCouriers().filter(c => getCourierDutyStatus(c) === 'on_duty');
+          const useStorePool = stMode === 'store' || (stMode === 'auto' && activeOwnCouriers.length > 0);
+          o.courierScope = useStorePool ? 'store' : 'sarga';
+          if (useStorePool && currentStore()?.autoCourierAssign && !o.courierName) {
+            await assignBestCourier(o, true);
+          }
+          if (sb && navigator.onLine) {
+            await sb.from('orders').update({ courier_scope: o.courierScope, courier_name: o.courierName || null }).eq('code', o.code).eq('store_id', sid());
+          }
+          saveJSON(K.ORDERS, state.orders);
           if (!o.courierNotifiedAt) {
             o.courierNotifiedAt = Date.now();
             saveJSON(K.ORDERS, state.orders);
             callEdgeGateway('notify_courier_pickup', {
               orderCode: o.code, storeName: currentStore()?.name || '', address: o.address || '',
-              total: o.total, courierName: o.courierName || '', courierScope: o.courierScope || 'sarga'
+              total: o.total, courierName: o.courierName || '', courierScope: o.courierScope
             }).catch(() => {});
-            try { bc && bc.postMessage({ type:'courier_pickup', code:o.code, ts:Date.now() }); } catch {}
-            await logAudit('Kuryeye bildirim gitti', '#' + o.code + ' hazırlanıyor — teslimat çağrısı açıldı');
+            try { bc && bc.postMessage({ type:'courier_pickup', code:o.code, scope:o.courierScope, ts:Date.now() }); } catch {}
+            await logAudit(o.courierScope === 'store' ? 'Dükkan kurye havuzuna gönderildi' : 'Sarga kurye havuzuna gönderildi', '#' + o.code);
           }
         }
         if (newStatus === 'delivered') {
@@ -5368,6 +5429,8 @@ return;
               '<button type="button" class="more-dd-item" data-open-sms="'+esc(o.code)+'">Hazır SMS Gönder</button>' +
               (isAct ? '<button type="button" class="more-dd-item" data-alt-code="'+esc(o.code)+'">Alternatif Ürün Öner</button>' : '') +
               (isAct && o.orderType!=='takeaway' ? '<button type="button" class="more-dd-item" data-auto-cour="'+esc(o.code)+'">Dükkan Kuryesi Ata</button>' : '') +
+              (isAct && o.orderType!=='takeaway' && o.courierScope==='store' ? '<button type="button" class="more-dd-item" data-transfer-scope="sarga" data-transfer-code="'+esc(o.code)+'">Sarga Kurye Havuzuna Aktar</button>' : '') +
+              (isAct && o.orderType!=='takeaway' && o.courierScope!=='store' && myStoreCouriers().length ? '<button type="button" class="more-dd-item" data-transfer-scope="store" data-transfer-code="'+esc(o.code)+'">Kendi Kuryeme Al</button>' : '') +
               (o.status==='onway' ? '<button type="button" class="more-dd-item" data-unreach-ord="'+esc(o.code)+'">Kapıda Ulaşılamadı</button>' : '') +
               '<div class="more-dd-sep"></div>' +
               '<button type="button" class="more-dd-item" data-otool="'+esc(o.code)+'">İade İşlemi</button>' +
@@ -5390,7 +5453,7 @@ return;
         const topNav = '<div class="ux-subnav">' +
           '<div class="seg-group">' +
             '<button type="button" class="seg-btn'+(state.orderView==='kanban'?' active':'')+'" data-ov="kanban">Sipariş Panosu ('+(c1.length+c2.length+c3.length)+')</button>' +
-            '<button type="button" class="seg-btn'+(state.orderView==='routes'?' active':'')+'" data-ov="routes">Kurye ('+storeCouriers.length+')</button>' +
+            '<button type="button" class="seg-btn'+(state.orderView==='routes'?' active':'')+'" data-ov="routes">Kuryem ('+storeCouriers.length+')</button>' +
             (adminAllows('subs') ? '<button type="button" class="seg-btn'+(state.orderView==='subs'?' active':'')+'" data-ov="subs">Abonelikler ('+mySubs().length+')</button>' : '') +
             (adminAllows('preorders') ? '<button type="button" class="seg-btn'+(state.orderView==='preorders'?' active':'')+'" data-ov="preorders">Ön Sipariş ('+myPreorders().length+')</button>' : '') +
             (adminAllows('slots') ? '<button type="button" class="seg-btn'+(state.orderView==='slots'?' active':'')+'" data-ov="slots">Teslimat Slotu</button>' : '') +
@@ -5547,7 +5610,7 @@ return;
                         (cashToday > 0 ? '<span class="stock-pill">Nakit: ' + fmt(cashToday) + '</span>' : '') +
                       '</div>' +
                       '<div style="font-size:11.5px;color:var(--sub);margin-top:3px;">' +
-                        schedInfo + (c.phone ? ' • Tel: ' + esc(c.phone) : '') + ' • ' + esc(c.vehicle||'motor') + (c.plate ? ' (' + esc(c.plate) + ')' : '') + (maxCap ? ' • Kapasite: ' + maxCap : '') + (c.statusNote ? ' • <b style="color:#2563eb;">' + esc(c.statusNote) + '</b>' : '') + (c.note ? ' • ' + esc(c.note) : '') +
+                        schedInfo + (c.phone ? ' • Tel: ' + esc(c.phone) : '') + (c.loginPin ? ' • <b style="color:var(--accent);">Kurye Giriş PIN: ' + esc(c.loginPin) + '</b>' : '') + ' • ' + esc(c.vehicle||'motor') + (c.plate ? ' (' + esc(c.plate) + ')' : '') + (maxCap ? ' • Kapasite: ' + maxCap : '') + (c.statusNote ? ' • <b style="color:#2563eb;">' + esc(c.statusNote) + '</b>' : '') + (c.note ? ' • ' + esc(c.note) : '') +
                       '</div>' +
                     '</div>' +
                     '<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;flex-shrink:0;">' +
@@ -5566,45 +5629,97 @@ return;
               }).join('')
             : '<div class="card"><div class="empty" style="padding:26px;">Henüz işletmeye ait kurye eklenmemiş. Sağ üstten <b>+ Yeni Dükkan Kuryesi</b> ekleyerek kendi kuryelerinizi ve günlük teslimat sayılarını takip edebilirsiniz.</div></div>';
 
+          const cMode = st.courierMode || 'store';
+          const modeOpts = [
+            { k:'store', title:'Kendi Kuryem', desc:'Siparişler yalnızca sizin eklediğiniz kuryelere gider. Sarga Kurye havuzuna kesinlikle düşmez.' },
+            { k:'auto',  title:'Önce Kuryem, Yoksa Sarga', desc:'Nöbette kendi kuryeniz varsa ona gider; kuryeniz yoksa veya izinliyse otomatik Sarga Kurye alır.' },
+            { k:'sarga', title:'Sarga Kurye', desc:'Tüm teslimatlar doğrudan Sarga platform kuryelerine yönlendirilir; kendi kuryenize paket düşmez.' }
+          ];
+          const activeModeObj = modeOpts.find(m => m.k === cMode) || modeOpts[0];
+          const cmOpen = !!state.cmodeOpen;
           return banners + topNav +
-            '<div class="ux-filterbar">' +
-              '<div class="ux-filterbar-grp" style="font-size:12.5px;">' +
-                '<strong>Kuryem — Günlük Takip</strong>' +
-                '<span class="stock-pill stock-ok">Mesai İçi: ' + totNormalDeliv + '</span>' +
-                (totOtDeliv > 0 ? '<span class="cour-ot-pill">Fazla Mesai: ' + totOtDeliv + '</span>' : '') +
-                '<span class="stock-pill stock-low">Aktif Paket: ' + totActivePkgs + '</span>' +
+            '<div class="cmode-card">' +
+              '<div class="cmode-head">' +
+                '<div class="ux-filterbar-grp" style="font-size:13px;">' +
+                  '<strong>Teslimat:</strong>' +
+                  '<span class="stock-pill" style="background:rgba(15,118,110,.12);color:var(--accent);font-weight:800;">' + activeModeObj.title + '</span>' +
+                  '<button type="button" class="ico-btn" data-toggle-cmode="1" style="height:26px;">' + (cmOpen ? 'Katla ▴' : 'Değiştir ▾') + '</button>' +
+                  '<span class="stock-pill stock-ok">Mesai İçi: ' + totNormalDeliv + '</span>' +
+                  (totOtDeliv > 0 ? '<span class="cour-ot-pill">Fazla Mesai: ' + totOtDeliv + '</span>' : '') +
+                  '<span class="stock-pill stock-low">Aktif Paket: ' + totActivePkgs + '</span>' +
+                '</div>' +
+                '<button type="button" class="pill-btn primary" data-add-store-cour="1">+ Yeni Dükkan Kuryesi</button>' +
               '</div>' +
-              '<button type="button" class="pill-btn primary" data-add-store-cour="1">+ Yeni Dükkan Kuryesi</button>' +
+              (cmOpen
+                ? '<div class="cmode-grid">' +
+                    modeOpts.map(m => {
+                      const act = cMode === m.k;
+                      return '<button type="button" class="cmode-opt'+(act?' active':'')+'" data-set-cmode="'+m.k+'">' +
+                        '<div class="cmode-opt-top"><span>'+m.title+'</span><span class="cmode-dot">'+(act?'✓':'')+'</span></div>' +
+                        '<div class="cmode-opt-desc">'+m.desc+'</div>' +
+                      '</button>';
+                    }).join('') +
+                  '</div>'
+                : '') +
+              (cMode === 'store' && !storeCouriers.length ? '<div style="margin-top:9px;font-size:11.5px;color:#b45309;font-weight:600;">Kendi kuryeniz seçili ancak henüz kurye eklemediniz. Sağ üstten kurye ekleyebilir veya <b>Değiştir</b> tuşundan şimdilik Sarga Kurye\'yi seçebilirsiniz.</div>' : '') +
             '</div>' +
             unassignedCard + courierCards;
         }
         if (state.orderView === 'slots') {
-          const slots = getStoreSlots(), slotsOn = st.slotsEnabled !== false;
+          const slots = getStoreSlots(), slotsOn = !!st.slotsEnabled;
           return banners + topNav + '<div class="card">' +
-            '<div class="card-head"><div><div class="card-title">Teslimat Slotu Kapasitesi</div><div class="k-s">'+(slotsOn?'Dolan saat dilimi Sarga vitrininde otomatik kapanır.':'Slot sınırı kapalı — müşteriler saat kısıtı olmadan sipariş verebilir.')+'</div></div>' +
-            '<label style="display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:700;cursor:pointer;"><span>'+(slotsOn?'Slot Sınırı Açık':'Slot Sınırı Kapalı')+'</span><label class="switch"><input type="checkbox" id="slotsEnabledChk"'+(slotsOn?' checked':'')+' /><span class="slider"></span></label></label></div>' +
+            '<div class="card-head"><div><div class="card-title">Teslimat Slotu Kapasitesi</div><div class="k-s">'+(slotsOn?'Belirlenen saat dilimi dolduğunda Sarga vitrininde otomatik kapanır.':'Kapalı — Müşteriler saat sınırı olmadan istedikleri zaman sipariş verebilir.')+'</div></div>' +
+            '<label style="display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:700;cursor:pointer;"><span class="stock-pill '+(slotsOn?'stock-ok':'stock-out')+'">'+(slotsOn?'Açık':'Kapalı')+'</span><label class="switch"><input type="checkbox" id="slotsEnabledChk"'+(slotsOn?' checked':'')+' /><span class="slider"></span></label></label></div>' +
             (slotsOn
-              ? '<form id="addSlotForm" class="form-3" style="margin-bottom:12px;"><input id="slLbl" required placeholder="18:00–19:00" class="search-inp" style="min-width:0;" /><input id="slMax" type="number" min="1" value="6" required placeholder="Maks. sipariş" class="search-inp" style="min-width:0;" /><button type="submit" class="btn-primary" style="margin-top:0;height:38px;">+ Slot Ekle</button></form>' +
-                '<div class="table-wrap"><table><thead><tr><th>Zaman Dilimi</th><th>Bugünkü Sipariş / Sınır</th><th>Durum (Sarga)</th><th style="text-align:right;">İşlem</th></tr></thead><tbody>' +
+              ? '<form id="addSlotForm" class="form-3" style="align-items:end;margin-bottom:14px;">' +
+                  '<div class="field" style="margin-top:0;"><label>Saat Dilimi *</label><input id="slLbl" required placeholder="Örn: 18:00–19:00" /></div>' +
+                  '<div class="field" style="margin-top:0;"><label>Maksimum Sipariş Sınırı *</label><input id="slMax" type="number" min="1" value="6" required placeholder="Örn: 6" /></div>' +
+                  '<button type="submit" class="btn-primary" style="margin-top:0;height:39px;">+ Saat Dilimi Ekle</button>' +
+                '</form>' +
+                '<div class="table-wrap"><table><thead><tr><th>Saat Dilimi</th><th>Bugünkü Sipariş / Sınır</th><th>Sarga Vitrin Durumu</th><th style="text-align:right;">İşlem</th></tr></thead><tbody>' +
                 (slots.length ? slots.map((sl,i) => { const cnt = countOrdersInSlot(sl.label), full = cnt >= Number(sl.max||1); return '<tr><td><b>'+esc(sl.label)+'</b></td><td><b>'+cnt+' / '+sl.max+'</b></td><td><span class="stock-pill '+(full?'stock-out':'stock-ok')+'">'+(full?'DOLU — KAPALI':'Açık ('+(sl.max-cnt)+' yer var)')+'</span></td><td style="text-align:right;"><button type="button" class="ico-btn del" data-del-slot="'+i+'">Sil</button></td></tr>'; }).join('') : '<tr><td colspan="4" class="empty">Henüz teslimat slotu eklenmedi.</td></tr>') +
                 '</tbody></table></div>'
-              : '<div class="empty" style="padding:26px;">Teslimat slotu kapasite sınırı şu an kapalı. Saatlik sipariş limiti uygulamak isterseniz sağ üstten açabilirsiniz.</div>') +
+              : '<div class="empty" style="padding:28px 16px;"><b>Teslimat Slotu Sınırı Kapalı</b><div style="font-size:12px;margin-top:5px;">Saatlik sipariş kotası koymak isterseniz sağ üstteki anahtardan açabilirsiniz.</div></div>') +
           '</div>';
         }
         if (state.orderView === 'subs') {
           const todayStr = new Date().toISOString().slice(0,10);
           return banners + topNav +
-            '<form id="addSubForm" class="card"><div class="card-title" style="margin-bottom:8px;">Düzenli Abonelik Siparişleri</div><div class="form-4"><input id="sbCust" required placeholder="Müşteri adı" class="search-inp" style="min-width:0;" /><input id="sbPhone" required placeholder="Telefon" class="search-inp" style="min-width:0;" /><input id="sbItem" required placeholder="Ürün (örn: 1x Damacana)" class="search-inp" style="min-width:0;" /><div style="display:flex;gap:4px;"><input id="sbPrice" type="number" min="1" required placeholder="Fiyat" class="search-inp" style="min-width:0;flex:1;" /><input id="sbDays" type="number" min="1" value="7" title="Kaç günde bir" class="search-inp" style="min-width:0;width:54px;" /><button type="submit" class="ico-btn ok" style="height:36px;">+</button></div></div></form>' +
-            '<div class="table-wrap"><table><thead><tr><th>Müşteri</th><th>Ürün / Fiyat</th><th>Periyot</th><th>Sonraki Tarih</th><th style="text-align:right;">İşlem</th></tr></thead><tbody>' +
+            '<form id="addSubForm" class="card">' +
+              '<div class="card-head" style="margin-bottom:10px;"><div><div class="card-title">Düzenli Abonelik Siparişleri</div><div class="k-s">Her hafta veya belirli gün aralıklarıyla aynı ürünü isteyen müşterileri kaydedin; günü gelince tek tıkla sipariş açın.</div></div></div>' +
+              '<div class="form-3">' +
+                '<div class="field" style="margin-top:0;"><label>Müşteri Adı *</label><input id="sbCust" required placeholder="Örn: Ahmet Yılmaz" /></div>' +
+                '<div class="field" style="margin-top:0;"><label>Telefon *</label><input id="sbPhone" required placeholder="Örn: 65123456" /></div>' +
+                '<div class="field" style="margin-top:0;"><label>Düzenli Ürün / Paket *</label><input id="sbItem" required placeholder="Örn: 1x Damacana Su veya Günlük Ekmek" /></div>' +
+              '</div>' +
+              '<div class="form-3" style="align-items:end;margin-top:10px;">' +
+                '<div class="field" style="margin-top:0;"><label>Sipariş Tutarı (m.) *</label><input id="sbPrice" type="number" min="1" step="0.5" required placeholder="Örn: 25" /></div>' +
+                '<div class="field" style="margin-top:0;"><label>Tekrar Aralığı (Kaç Günde Bir?) *</label><input id="sbDays" type="number" min="1" value="7" required placeholder="Örn: 7 (Haftalık)" /></div>' +
+                '<button type="submit" class="btn-primary" style="margin-top:0;height:39px;">+ Abonelik Kaydet</button>' +
+              '</div>' +
+            '</form>' +
+            '<div class="table-wrap"><table><thead><tr><th>Müşteri</th><th>Düzenli Ürün / Tutar</th><th>Tekrar Periyodu</th><th>Sonraki Teslimat</th><th style="text-align:right;">İşlem</th></tr></thead><tbody>' +
             (mySubs().map(x => {
               const due = String(x.nextDate||'') <= todayStr;
-              return '<tr><td><b>'+esc(x.customer)+'</b> ('+esc(maskPhoneForRole(x.phone))+')</td><td>'+esc(x.item)+' • <b>'+fmt(x.price)+'</b></td><td>Her '+x.everyDays+' gün</td><td><span class="stock-pill '+(due?'stock-low':'stock-ok')+'">'+esc(x.nextDate)+'</span></td><td style="text-align:right;"><button type="button" class="ico-btn ok" data-sub-create="'+x.id+'">+ Sipariş Aç</button> <button type="button" class="ico-btn del" data-del-sub="'+x.id+'">✕</button></td></tr>';
-            }).join('') || '<tr><td colspan="5" class="empty">Henüz düzenli abonelik yok.</td></tr>') + '</tbody></table></div>';
+              return '<tr><td><b>'+esc(x.customer)+'</b><div style="font-size:11px;color:var(--sub);">'+esc(maskPhoneForRole(x.phone))+'</div></td><td>'+esc(x.item)+' • <b style="color:#059669;">'+fmt(x.price)+'</b></td><td>Her <b>'+x.everyDays+'</b> günde bir</td><td><span class="stock-pill '+(due?'stock-low':'stock-ok')+'">'+(due?'Günü Geldi: ':'')+esc(x.nextDate)+'</span></td><td style="text-align:right;white-space:nowrap;"><button type="button" class="ico-btn ok" data-sub-create="'+x.id+'">+ Sipariş Aç</button> <button type="button" class="ico-btn del" data-del-sub="'+x.id+'">Sil</button></td></tr>';
+            }).join('') || '<tr><td colspan="5" class="empty">Henüz düzenli abonelik kaydı yok.</td></tr>') + '</tbody></table></div>';
         }
         if (state.orderView === 'preorders') {
-          return banners + topNav + '<form id="addPreorderForm" class="card"><div class="card-title" style="margin-bottom:8px;">Yeni Ön Sipariş</div><div class="form-4"><input id="poDue" type="datetime-local" required class="search-inp" style="min-width:0;" /><input id="poCust" required placeholder="Müşteri & Tel" class="search-inp" style="min-width:0;" /><input id="poTitle" required placeholder="Sipariş içeriği..." class="search-inp" style="min-width:0;" /><div style="display:flex;gap:5px;"><input id="poTotal" type="number" min="0" required placeholder="Toplam (m.)" class="search-inp" style="min-width:0;flex:1;" /><button type="submit" class="ico-btn ok" style="height:36px;">+ Ekle</button></div></div></form>' +
-            '<div class="table-wrap"><table><thead><tr><th>Teslim Zamanı</th><th>Müşteri</th><th>İçerik</th><th>Toplam</th><th style="text-align:right;">İşlem</th></tr></thead><tbody>' +
-            (myPreorders().map(pr => '<tr><td><b>'+esc(pr.dueAt.replace('T',' '))+'</b></td><td>'+esc(pr.customer)+'</td><td>'+esc(pr.title)+'</td><td style="color:#059669;"><b>'+fmt(pr.total)+'</b></td><td style="text-align:right;"><button type="button" class="ico-btn ok" data-pre-to-kb="'+pr.id+'">Panoya Aktar</button> <button type="button" class="ico-btn del" data-del-pre="'+pr.id+'">✕</button></td></tr>').join('') || '<tr><td colspan="5" class="empty">Ön sipariş bulunmamaktadır.</td></tr>') + '</tbody></table></div>';
+          return banners + topNav +
+            '<form id="addPreorderForm" class="card">' +
+              '<div class="card-head" style="margin-bottom:10px;"><div><div class="card-title">İleri Tarihli Ön Sipariş</div><div class="k-s">Belirli bir gün ve saat için alınan özel siparişleri not edin; vakti gelince tek tıkla Sipariş Panosuna aktarın.</div></div></div>' +
+              '<div class="form-2">' +
+                '<div class="field" style="margin-top:0;"><label>Teslim Tarih ve Saati *</label><input id="poDue" type="datetime-local" required /></div>' +
+                '<div class="field" style="margin-top:0;"><label>Müşteri Adı ve Telefon *</label><input id="poCust" required placeholder="Örn: Merdan Ata • 65123456" /></div>' +
+              '</div>' +
+              '<div class="form-3" style="align-items:end;margin-top:10px;">' +
+                '<div class="field" style="margin-top:0;grid-column:span 1;"><label>Sipariş İçeriği / Not *</label><input id="poTitle" required placeholder="Örn: 2 tepsi börek, 10 kişilik pilav..." /></div>' +
+                '<div class="field" style="margin-top:0;"><label>Toplam Tutar (m.) *</label><input id="poTotal" type="number" min="0" step="0.5" required placeholder="Örn: 250" /></div>' +
+                '<button type="submit" class="btn-primary" style="margin-top:0;height:39px;">+ Ön Sipariş Kaydet</button>' +
+              '</div>' +
+            '</form>' +
+            '<div class="table-wrap"><table><thead><tr><th>Teslim Zamanı</th><th>Müşteri</th><th>Sipariş İçeriği</th><th>Toplam</th><th style="text-align:right;">İşlem</th></tr></thead><tbody>' +
+            (myPreorders().map(pr => '<tr><td><b>'+esc(pr.dueAt.replace('T',' '))+'</b></td><td>'+esc(pr.customer)+'</td><td>'+esc(pr.title)+'</td><td style="color:#059669;"><b>'+fmt(pr.total)+'</b></td><td style="text-align:right;white-space:nowrap;"><button type="button" class="ico-btn ok" data-pre-to-kb="'+pr.id+'">Panoya Aktar</button> <button type="button" class="ico-btn del" data-del-pre="'+pr.id+'">Sil</button></td></tr>').join('') || '<tr><td colspan="5" class="empty">Henüz ileri tarihli ön sipariş bulunmamaktadır.</td></tr>') + '</tbody></table></div>';
         }
         const kbHead = (colKey, dotCol, title, arr, pillCls) => {
           const selCnt = arr.filter(o => state.selectedOrders.includes(o.code)).length;
@@ -5719,16 +5834,13 @@ return;
 
             (upsells.length && entries.length ? '<div class="upsell-strip"><div style="font-size:11px;font-weight:700;color:#059669;">Yanına Öneri:</div><div style="display:flex;gap:5px;flex-wrap:wrap;">' + upsells.slice(0,3).map(u=>'<button type="button" class="ico-btn ok" data-pos-add="'+esc(u.id)+'">+ '+esc(u.title.slice(0,16))+'</button>').join('') + '</div></div>' : '') +
 
-            '<div style="display:flex;gap:5px;align-items:center;margin:8px 0 4px;flex-wrap:wrap;"><span style="font-size:11.5px;color:var(--sub);font-weight:700;">İndirim:</span>' + [0,5,10,20].map(pct => '<button type="button" class="ico-btn '+(Number(state.posDiscountPct)===pct?'ok':'')+'" data-pos-disc="'+pct+'">%'+pct+'</button>').join('') + '<input id="posCustomDiscInp" type="number" min="0" max="100" step="1" value="'+(Number(state.posDiscountPct)||'')+'" placeholder="Özel %" class="search-inp" style="min-width:0;width:68px;padding:4px 6px;font-size:11.5px;" /></div>' +
-
-            '<details class="pos-extra-dd"'+(extrasOpen?' open':'')+'><summary><span>'+esc(extrasSummary)+'</span><span>▾</span></summary><div class="pos-extra-body">' +
+            (entries.length ? '<details class="pos-extra-dd"'+(extrasOpen?' open':'')+'><summary><span>'+esc(extrasSummary)+'</span><span>▾</span></summary><div class="pos-extra-body">' +
+              '<div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap;"><span style="font-size:11px;color:var(--sub);font-weight:700;">İndirim:</span>' + [0,5,10,20].map(pct => '<button type="button" class="ico-btn '+(Number(state.posDiscountPct)===pct?'ok':'')+'" data-pos-disc="'+pct+'">%'+pct+'</button>').join('') + '<input id="posCustomDiscInp" type="number" min="0" max="100" step="1" value="'+(Number(state.posDiscountPct)||'')+'" placeholder="Özel %" class="search-inp" style="min-width:0;width:68px;padding:4px 6px;font-size:11.5px;" /></div>' +
               '<div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap;">' +
                 '<button type="button" class="ico-btn '+(state.posAddBag?'ok':'')+'" id="togglePosBagBtn">'+(state.posAddBag?'Poşet Eklendi ('+fmt(bagFeePrice)+')':'+ Poşet Ekle ('+fmt(bagFeePrice)+')')+'</button>' +
-                '<button type="button" class="ico-btn edit" id="toggleBagPriceEditBtn">Ücreti Düzenle</button>' +
-                (state.posBagEditOpen ? '<input id="posBagPriceInp" type="number" min="0" step="0.5" value="'+bagFeePrice+'" class="search-inp" style="min-width:0;width:68px;padding:4px 6px;font-size:11.5px;" /><button type="button" class="ico-btn ok" id="savePosBagPriceBtn">Kaydet</button>' : '') +
+                (adminAllows('pos_service') ? '<span style="font-size:11px;color:var(--sub);margin-left:4px;">Servis:</span>' + [0,5,10].map(sp=>'<button type="button" class="ico-btn '+(Number(state.posServicePct)===sp?'ok':'')+'" data-pos-svc="'+sp+'">%'+sp+'</button>').join('') + '<input id="posTipInp" type="number" min="0" value="'+esc(state.posTipAmt)+'" placeholder="Bahşiş (m.)" class="search-inp" style="min-width:0;width:90px;padding:4px 7px;font-size:11.5px;" />' : '') +
               '</div>' +
-              '<div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap;"><span style="font-size:11px;color:var(--sub);">Servis:</span>' + [0,5,10].map(sp=>'<button type="button" class="ico-btn '+(Number(state.posServicePct)===sp?'ok':'')+'" data-pos-svc="'+sp+'">%'+sp+'</button>').join('') + '<input id="posTipInp" type="number" min="0" value="'+esc(state.posTipAmt)+'" placeholder="Bahşiş (m.)" class="search-inp" style="min-width:0;width:96px;padding:4px 7px;font-size:11.5px;" /></div>' +
-            '</div></details>' +
+            '</div></details>' : '') +
 
             (availCredit > 0 ? '<label style="display:flex;align-items:center;gap:6px;font-size:12px;color:#059669;font-weight:700;margin:4px 0;cursor:pointer;"><input type="checkbox" id="posUseCredChk"'+(state.posUseStoreCredit?' checked':'')+' /> Müşteri Bakiyesini Kullan ('+fmt(availCredit)+')</label>' : '') +
 
@@ -5743,7 +5855,7 @@ return;
             '</div>' +
             (state.posPay==='cash'?'<div class="field" style="margin-top:8px;"><label>Müşteri Verdi (m.)</label><input id="posGiven" type="number" min="0" step="0.5" value="'+esc(state.posGivenCash)+'" placeholder="Örn: 200" /></div>'+(given>0?'<div class="change-hero">Para Üstü: '+fmt(change)+'</div>':''):'') +
             (state.posPay==='split'?'<div class="form-2"><div class="field"><label>Nakit</label><input id="posSplitCash" type="number" /></div><div class="field"><label>Kart</label><input id="posSplitCard" type="number" /></div></div>':'') +
-            '<div class="form-2" style="gap:8px;"><div class="field" style="margin-top:8px;"><label>Müşteri Adı</label><input id="posName" placeholder="Kasa müşterisi" /></div><div class="field" style="margin-top:8px;"><label>Telefon</label><input id="posPhone" placeholder="65..." value="'+esc(state.posCustomerPhoneLive)+'" /></div></div>' +
+            (state.posPay==='credit' ? '<div class="form-2" style="gap:8px;"><div class="field" style="margin-top:8px;"><label>Müşteri Adı *</label><input id="posName" required placeholder="Alacak müşterisi" /></div><div class="field" style="margin-top:8px;"><label>Telefon *</label><input id="posPhone" required placeholder="65..." value="'+esc(state.posCustomerPhoneLive)+'" /></div></div>' : '<input type="hidden" id="posName" value="" /><input type="hidden" id="posPhone" value="'+esc(state.posCustomerPhoneLive)+'" />') +
             (state.countLockPos?'<div class="err-box show" style="margin-bottom:6px;">Stok sayımı devam ediyor — Kasa geçici olarak kilitli.</div>':'') +
             '<button type="submit" class="btn-primary" style="height:44px;font-size:13.5px;"'+(state.countLockPos?' disabled style="opacity:.45;"':'')+'>Satışı Tamamla ('+fmt(total)+')</button>' +
           '</form></div>';
@@ -7214,58 +7326,72 @@ setInterval(() => { try { ledgerSync(); v29ReviewScan(); } catch (e) {} }, 60000
         const breakLeft = formatBreakLeft(store.pauseUntil);
         const busyMin = Number(store.busyExtraMin || 0);
 
-        return '<div class="app-layout"><div class="side-backdrop'+(state.mobileSideOpen?' show':'')+'" id="sideBackdrop"></div><aside class="sidebar'+(state.mobileSideOpen?' open':'')+'"><div class="side-head"><div class="side-logo">S</div><div><strong style="font-size:14px;letter-spacing:-.3px;">Sarga</strong><div style="font-size:9px;color:#059669;font-weight:800;">İŞLETME • ' + esc(state.activeRole) + '</div></div></div>' +
+        return '<div class="app-layout"><div class="side-backdrop'+(state.mobileSideOpen?' show':'')+'" id="sideBackdrop"></div><aside class="sidebar'+(state.mobileSideOpen?' open':'')+'"><div class="side-head"><div class="side-logo">S</div><div><strong style="font-size:14px;letter-spacing:-.3px;">Sarga</strong><div style="font-size:9px;color:#059669;font-weight:800;">' + (adminAllows('staff_roles') ? ('İŞLETME • ' + esc(state.activeRole)) : 'İŞLETME PANELİ') + '</div></div></div>' +
           '<div class="side-store" style="flex-direction:column;align-items:stretch;gap:6px;"><div style="display:flex;align-items:center;gap:9px;"><div class="side-avatar">'+(store.logoUrl?'<img src="'+esc(resolveMediaSrc(store.logoUrl))+'"/>':(store.emoji||'🏪'))+'</div><div style="min-width:0;flex:1;"><div data-no-tr="1" style="font-size:12.5px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">'+esc(store.name)+'</div><div style="font-size:10px;color:var(--sub);"><span class="live-dot'+(store.isOpen===false?' red':'')+'"></span> '+(store.isOpen!==false?'Açık':'Kapalı')+' • '+esc(todayScheduleText(store))+'</div></div></div></div>' +
           '<nav class="side-nav" role="navigation" aria-label="Ana Menü"><div class="nav-group">Operasyon</div>'+nav('orders','📦',tr('orders'),activeOrders.length?'<span class="badge '+(newCount?'hot':'')+'">'+activeOrders.length+'</span>':'')+nav('pos','🧾',tr('pos')) +
           '<div class="nav-group">Katalog ve Pazarlama</div>'+nav('products','🛍️',tr('products'),'<span class="badge">'+products.filter(p=>!p.archived).length+'</span>')+nav('crm','👥',tr('crm'))+nav('coupons','🎟️',tr('coupons'))+nav('reviews','⭐',tr('reviews')) +
           '<div class="nav-group">Finans ve Yönetim</div>'+nav('finance','💰',tr('finance'))+(feat('payouts')?nav('payouts','🏦','Hakedişlerim'):'')+nav('analytics','📊',tr('analytics'))+nav('team','🔐',tr('team'))+nav('settings','⚙️',tr('settings'))+'</nav>' +
           '<div class="side-foot"><button type="button" class="side-foot-btn" id="viewSiteBtn">Sarga Vitrini ↗</button><button type="button" class="side-foot-btn" id="logoutBtn" style="color:#dc2626;">'+tr('logout')+'</button></div></aside>' +
           '<div class="main-area"><header class="topbar"><div class="tb-left"><button type="button" class="menu-toggle" id="menuToggleBtn">☰</button><div class="page-title">'+localizeText(TAB_TITLES[state.tab]||'')+'</div><span class="net-pill '+(state.online?'on':'off')+'">'+(state.online?'Çevrimiçi':'Çevrimdışı')+'</span></div>' +
-          '<div class="tb-actions">' +
-            '<button type="button" class="pill-btn primary" id="openCmdBtn" aria-label="Hızlı Arama" title="Hızlı Arama ve Komutlar (Ctrl+K)">Ara ⌘K</button>' +
-            '<button type="button" class="pill-btn" id="xBellBtn" aria-label="Bildirim merkezi" title="Bildirim Merkezi">🔔' + (xUnread() ? '<span class="bell-badge">' + xUnread() + '</span>' : '') + '</button>' +
-            '<button type="button" class="pill-btn '+(store.isOpen!==false?'open':'closed')+'" id="toggleOpenBtn">'+(store.isOpen!==false?tr('open'):tr('closed'))+'</button>' +
-            (breakLeft ? '<button type="button" class="pill-btn closed" id="endBreakBtn">Mola: <span id="breakTimerTxt">'+breakLeft+'</span> ✕</button>' : '') +
-            '<details class="ui-dd"><summary class="pill-btn">İşletme ▾</summary><div class="ui-dd-panel">' +
-              '<div class="ui-dd-lbl">Çalışma Durumu & Süre</div>' +
-              '<details class="dd-sub"><summary><span>Mola Ver'+(breakLeft?' ('+breakLeft+')':'')+'</span><span>▾</span></summary><div class="dd-sub-opts">' +
-                (breakLeft ? '<button type="button" class="ico-btn ok" data-end-break="1" style="flex:100%;">Molayı Bitir ve Aç</button>' : '<button type="button" class="ico-btn" data-break-min="15">15 dk</button><button type="button" class="ico-btn" data-break-min="30">30 dk</button><button type="button" class="ico-btn" data-break-min="60">1 saat</button><button type="button" class="ico-btn" data-break-min="120">2 saat</button>') +
+          (function(){
+            const isOpen = store.isOpen !== false;
+            const stCls = breakLeft ? 'is-closed' : (!isOpen ? 'is-closed' : ((busyMin || store.weatherMode) ? 'is-busy' : 'is-open'));
+            const stTxt = breakLeft
+              ? ('Mola <span id="breakTimerTxt">' + breakLeft + '</span>')
+              : (!isOpen ? 'Kapalı' : ('Açık' + (busyMin ? (' +' + busyMin + ' dk') : '') + (store.weatherMode ? ' • Yağışlı' : '')));
+            const icoSearch = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>';
+            const icoBell = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>';
+            const icoMenu = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>';
+            const staffRolesOn = adminAllows('staff_roles');
+            return '<div class="tb-actions">' +
+              '<button type="button" class="tb-search" id="openCmdBtn" data-ico-done="1" aria-label="Hızlı Arama" title="Hızlı Arama ve Komutlar (Ctrl+K)"><span class="tb-search-l">'+icoSearch+'<span class="tb-search-txt">Hızlı ara...</span></span><span class="tb-kbd">Ctrl K</span></button>' +
+              '<span class="tb-sep"></span>' +
+              '<details class="ui-dd"><summary class="tb-status '+stCls+'" data-ico-done="1" title="İşletme durumu, mola ve yoğunluk"><span class="tb-dot"></span><span>'+stTxt+'</span><span style="opacity:.65;font-size:10px;">▾</span></summary><div class="ui-dd-panel">' +
+                '<div class="ui-dd-lbl">İşletme Durumu</div>' +
+                (breakLeft
+                  ? '<button type="button" class="pill-btn open" id="endBreakBtn" style="justify-content:center;font-weight:800;">Molayı Bitir ve Aç ('+breakLeft+')</button>'
+                  : '<button type="button" class="pill-btn '+(isOpen?'closed':'open')+'" id="toggleOpenBtn" style="justify-content:center;font-weight:800;">'+(isOpen?'İşletmeyi Kapat':'İşletmeyi Aç')+'</button>') +
+                '<div class="ui-dd-lbl">Süre ve Yoğunluk</div>' +
+                (!breakLeft ? '<details class="dd-sub"><summary><span>Mola Ver</span><span>▾</span></summary><div class="dd-sub-opts">' +
+                  '<button type="button" class="ico-btn" data-break-min="15">15 dk</button><button type="button" class="ico-btn" data-break-min="30">30 dk</button><button type="button" class="ico-btn" data-break-min="60">1 saat</button><button type="button" class="ico-btn" data-break-min="120">2 saat</button>' +
+                '</div></details>' : '') +
+                '<details class="dd-sub"><summary><span>Yoğunluk: '+(busyMin?'+'+busyMin+' dk':'Normal')+'</span><span>▾</span></summary><div class="dd-sub-opts">' +
+                  '<button type="button" class="ico-btn '+(busyMin===0?'ok':'')+'" data-busy-set="0">Normal</button>' +
+                  '<button type="button" class="ico-btn '+(busyMin===15?'warn':'')+'" data-busy-set="15">+15 dk</button>' +
+                  '<button type="button" class="ico-btn '+(busyMin===30?'warn':'')+'" data-busy-set="30">+30 dk</button>' +
+                  '<button type="button" class="ico-btn '+(busyMin===45?'warn':'')+'" data-busy-set="45">+45 dk</button>' +
+                  '<button type="button" class="ico-btn '+(busyMin===60?'del':'')+'" data-busy-set="60">+1 saat</button>' +
+                '</div></details>' +
+                '<details class="dd-sub"><summary><span>Hava Durumu: '+(store.weatherMode?'Yağışlı':'Normal')+'</span><span>▾</span></summary><div class="dd-sub-opts">' +
+                  '<button type="button" class="ico-btn '+(!store.weatherMode?'ok':'')+'" data-weather-set="0">Normal</button>' +
+                  '<button type="button" class="ico-btn '+(store.weatherMode&&Number(store.weatherExtraMin||15)<=15?'warn':'')+'" data-weather-set="15">Yağışlı (+15 dk)</button>' +
+                  '<button type="button" class="ico-btn '+(store.weatherMode&&Number(store.weatherExtraMin||0)>=20?'del':'')+'" data-weather-set="20">Fırtına (+20 dk)</button>' +
+                '</div></details>' +
               '</div></details>' +
-              '<details class="dd-sub"><summary><span>Yoğunluk: '+(busyMin?'+'+busyMin+' dk':'Normal')+'</span><span>▾</span></summary><div class="dd-sub-opts">' +
-                '<button type="button" class="ico-btn '+(busyMin===0?'ok':'')+'" data-busy-set="0">Normal</button>' +
-                '<button type="button" class="ico-btn '+(busyMin===15?'warn':'')+'" data-busy-set="15">+15 dk</button>' +
-                '<button type="button" class="ico-btn '+(busyMin===30?'warn':'')+'" data-busy-set="30">+30 dk</button>' +
-                '<button type="button" class="ico-btn '+(busyMin===45?'warn':'')+'" data-busy-set="45">+45 dk</button>' +
-                '<button type="button" class="ico-btn '+(busyMin===60?'del':'')+'" data-busy-set="60">+1 saat</button>' +
+              '<span class="tb-sep"></span>' +
+              '<button type="button" class="tb-ico-btn" id="xBellBtn" data-ico-done="1" aria-label="Bildirim merkezi" title="Bildirim Merkezi">'+icoBell+(xUnread()?'<span class="bell-badge">'+xUnread()+'</span>':'')+'</button>' +
+              '<details class="ui-dd"><summary class="tb-menu-btn" data-ico-done="1" title="Operasyon, Görünüm ve Yardım">'+icoMenu+'<span>Menü</span>'+(state.seenChangelogVer!==APP_VERSION?'<span class="hc-badge-dot"></span>':'')+'</summary><div class="ui-dd-panel">' +
+                '<div class="ui-dd-lbl">Günlük Operasyon</div>' +
+                '<button type="button" class="pill-btn open" id="openBriefBtn">Günlük Özet</button>' +
+                (feat('eod') ? '<button type="button" class="pill-btn" data-open-eod="1">Gün Sonu Kapanışı</button>' : '') +
+                '<button type="button" class="pill-btn" id="openStickyBtn">Vardiya Notu Ekle</button>' +
+                (state.offlineQueue.length ? '<button type="button" class="pill-btn busy" id="openSyncQueueBtn">Eşitleme Kuyruğu ('+state.offlineQueue.length+')</button>' : '<button type="button" class="pill-btn" id="openSyncQueueBtn">Eşitleme Durumu</button>') +
+                '<div class="ui-dd-lbl">Dil ve Görünüm</div>' +
+                '<div class="tb-lang-seg">' +
+                  [['tr','TR'],['ru','RU'],['tk','TK']].map(([k,lbl]) => '<button type="button" class="'+(state.lang===k?'active':'')+'" data-set-lang="'+k+'">'+lbl+'</button>').join('') +
+                '</div>' +
+                '<button type="button" class="pill-btn" id="toggleThemeBtn">'+(state.theme==='dark'?'Açık Temaya Geç':'Koyu Temaya Geç')+'</button>' +
+                '<button type="button" class="pill-btn '+(state.muted?'closed':'open')+'" id="toggleMuteBtn">'+(state.muted?'Sipariş Sesi: Kapalı':'Sipariş Sesi: Açık')+'</button>' +
+                '<button type="button" class="pill-btn" id="toggleKpiStripBtn">'+(state.kpiMode==='hidden'?'Özet Panelini Göster':'Özet Panelini Gizle')+'</button>' +
+                '<button type="button" class="pill-btn" id="openKpiPickBtn">Özet Kartlarını Seç</button>' +
+                (staffRolesOn ? '<div class="ui-dd-lbl">Personel Rol & Yetki</div><button type="button" class="pill-btn" id="openPinSwitchBtn">PIN ile Rol Değişimi</button>' + (state.activeRole !== 'Eýe' ? '<button type="button" class="pill-btn open" id="unlockRoleBtn">Yönetici Parolası ile Aç</button>' : '') : '') +
+                '<div class="ui-dd-lbl">Yardım</div>' +
+                '<button type="button" class="pill-btn" id="openHelpCenterBtn">Yardım ve Geri Bildirim'+(state.seenChangelogVer!==APP_VERSION?' (Yeni)':'')+'</button>' +
+                '<button type="button" class="pill-btn" id="openHelpKeysBtn">Klavye Kısayolları</button>' +
+                (deferredPwaPrompt?'<button type="button" class="pill-btn primary" id="installPwaBtn">Uygulamayı Kur</button>':'') +
               '</div></details>' +
-              '<details class="dd-sub"><summary><span>Hava Durumu: '+(store.weatherMode?'Yağışlı':'Normal')+'</span><span>▾</span></summary><div class="dd-sub-opts">' +
-                '<button type="button" class="ico-btn '+(!store.weatherMode?'ok':'')+'" data-weather-set="0">Normal</button>' +
-                '<button type="button" class="ico-btn '+(store.weatherMode&&Number(store.weatherExtraMin||10)<=10?'warn':'')+'" data-weather-set="10">Yağış (+10 dk)</button>' +
-                '<button type="button" class="ico-btn '+(store.weatherMode&&Number(store.weatherExtraMin||0)>=20?'del':'')+'" data-weather-set="20">Fırtına (+20 dk)</button>' +
-              '</div></details>' +
-              '<div class="ui-dd-lbl">Günlük Operasyon</div>' +
-              '<button type="button" class="pill-btn open" id="openBriefBtn">Günlük Özet</button>' +
-              (feat('eod') ? '<button type="button" class="pill-btn" data-open-eod="1">Gün Sonu Kapanışı</button>' : '') +
-              '<button type="button" class="pill-btn" id="openStickyBtn">Vardiya Notu Ekle</button>' +
-              '<button type="button" class="pill-btn" id="openSyncQueueBtn">Eşitleme Kuyruğu ('+state.offlineQueue.length+')</button>' +
-              '<div class="ui-dd-lbl">Rol & Yetki</div>' +
-              '<button type="button" class="pill-btn" id="openPinSwitchBtn">PIN ile Rol Değişimi</button>' +
-              (state.activeRole !== 'Eýe' ? '<button type="button" class="pill-btn open" id="unlockRoleBtn">Yönetici Parolası ile Aç</button>' : '') +
-            '</div></details>' +
-            '<details class="ui-dd"><summary class="pill-btn">Görünüm & Yardım'+(state.seenChangelogVer!==APP_VERSION?' <span class="hc-badge-dot"></span>':'')+' ▾</summary><div class="ui-dd-panel">' +
-              '<div class="ui-dd-lbl">Dil & Tema</div>' +
-              '<select id="langSwitchSel" class="pill-btn" aria-label="Uygulama Dili"><option value="tr"'+(state.lang==='tr'?' selected':'')+'>Türkçe (TR)</option><option value="ru"'+(state.lang==='ru'?' selected':'')+'>Русский (RU)</option><option value="tk"'+(state.lang==='tk'?' selected':'')+'>Türkmençe (TK)</option></select>' +
-              '<button type="button" class="pill-btn" id="toggleThemeBtn">'+(state.theme==='dark'?'Açık Tema':'Koyu Tema')+'</button>' +
-              '<button type="button" class="pill-btn '+(state.muted?'closed':'open')+'" id="toggleMuteBtn">'+(state.muted?'Ses: Kapalı':'Ses: Açık')+'</button>' +
-              '<div class="ui-dd-lbl">Özet Paneli</div>' +
-              '<button type="button" class="pill-btn" id="toggleKpiStripBtn">'+(state.kpiMode==='hidden'?'Özet Panelini Göster':'Özet Panelini Gizle')+'</button>' +
-              '<button type="button" class="pill-btn" id="openKpiPickBtn">Özet Kartlarını Seç</button>' +
-              '<div class="ui-dd-lbl">Yardım & Kısayollar</div>' +
-              '<button type="button" class="pill-btn" id="openHelpCenterBtn">Yardım ve Geri Bildirim'+(state.seenChangelogVer!==APP_VERSION?' (Yeni)':'')+'</button>' +
-              '<button type="button" class="pill-btn" id="openHelpKeysBtn">Klavye Kısayolları</button>' +
-              (deferredPwaPrompt?'<button type="button" class="pill-btn primary" id="installPwaBtn">Uygulamayı Kur</button>':'') +
-            '</div></details>' +
-          '</div></header>' +
+            '</div></header>';
+          })() +
           '<main class="content-wrap" id="mainContent" role="main" tabindex="-1"><div class="alarm-banner'+(state.hasAlarm?' show':'')+'"><span>YENİ SİPARİŞ GELDİ!</span><button type="button" id="dismissAlarmBtn" style="border:none;background:#fff;color:#0b1120;padding:6px 14px;border-radius:9px;font-weight:800;cursor:pointer;">Gördüm ✓</button></div>' +
           (cashOver ? '<div class="cash-limit-bar"><span>Kasada yüksek nakit birikti ('+fmt(curCash)+' / sınır: '+fmt(cashLim)+') — Ana kasaya aktarınız.</span><button type="button" id="quickSafeBtn" style="border:none;background:#fff;color:#991b1b;padding:6px 13px;border-radius:9px;font-weight:800;cursor:pointer;">Kasaya Aktar</button></div>' : '') +
           (unreadAnn ? '<div class="team-ann-bar"><span><b>Ekip Duyurusu:</b> '+esc(unreadAnn.text)+'</span><button type="button" class="pill-btn open" data-read-ann="'+unreadAnn.id+'">Okudum</button></div>' : '') +
@@ -8280,6 +8406,8 @@ setInterval(() => { try { ledgerSync(); v29ReviewScan(); } catch (e) {} }, 60000
       });
             document.getElementById('addStoreCourierForm').addEventListener('submit', async e => {
         e.preventDefault();
+        const autoPin = String(Math.floor(1000 + Math.random() * 9000));
+        const cityDef = (typeof CITY_COORDS !== 'undefined' && CITY_COORDS[currentStore()?.city]) || [39.5108, 54.3671];
         const c = {
           id: 'SCR-' + Date.now(),
           storeId: sid(),
@@ -8291,18 +8419,31 @@ setInterval(() => { try { ledgerSync(); v29ReviewScan(); } catch (e) {} }, 60000
           vehicle: document.getElementById('scVehSel').value,
           plate: document.getElementById('scPlateInp').value.trim(),
           note: document.getElementById('scNoteInp').value.trim(),
+          dutyStatus: 'on_duty',
+          loginPin: autoPin,
+          maxPackages: 3,
+          schedule: { enabled:false, from:'09:00', to:'22:00', days:['mon','tue','wed','thu','fri','sat','sun'] },
           status: 'active',
           active: true,
-          lat: 37.9601,
-          lng: 58.3261
+          _localPending: true,
+          lat: cityDef[0],
+          lng: cityDef[1]
         };
         state.couriers.unshift(c); saveJSON(K.COURIERS, state.couriers);
+        let synced = false;
         if (sb && navigator.onLine) {
-          const r1 = await sb.from('couriers').upsert([{ id:c.id, store_id:sid(), courier_scope:'store', name:c.name, phone:c.phone, vehicle:c.vehicle, plate:c.plate, note:c.note, active:true }]);
-          if (r1 && r1.error) await sb.from('couriers').upsert([{ id:c.id, name:c.name, phone:c.phone, vehicle:c.vehicle, plate:c.plate, active:true }]);
+          const fullRow = { id:c.id, store_id:sid(), courier_scope:'store', name:c.name, phone:c.phone, vehicle:c.vehicle, plate:c.plate, note:c.note, active:true, duty_status:'on_duty', login_pin:autoPin, max_packages:3, schedule:c.schedule };
+          const r1 = await sb.from('couriers').upsert([fullRow]);
+          if (!r1 || !r1.error) { synced = true; }
+          else {
+            const r2 = await sb.from('couriers').upsert([{ id:c.id, store_id:sid(), courier_scope:'store', name:c.name, phone:c.phone, vehicle:c.vehicle, active:true }]);
+            if (!r2 || !r2.error) synced = true;
+            else toast('Supabase kurye hatası: ' + r2.error.message + ' (SQL sorgusunu çalıştırınız)');
+          }
+          if (synced) { delete c._localPending; saveJSON(K.COURIERS, state.couriers); }
         }
         document.getElementById('addCourierModal').classList.remove('open');
-        toast('Dükkan kuryesi eklendi: ' + c.name); render();
+        toast('Dükkan kuryesi eklendi: ' + c.name + ' • Kurye Giriş PIN: ' + autoPin); render();
       });
       document.getElementById('phoneOrderForm').addEventListener('submit', async e => {
         e.preventDefault();
@@ -9378,6 +9519,11 @@ setInterval(() => { try { ledgerSync(); v29ReviewScan(); } catch (e) {} }, 60000
         else if (e.target.hasAttribute('data-cour-duty')){
           await setCourierDutyStatus(e.target.getAttribute('data-cour-duty'), e.target.value);
         }
+        else if (e.target.id === 'storeCourierModeSel'){
+          await saveStoreFields({ courierMode: e.target.value });
+          const lbls = { auto:'Otomatik teslimat kanalı seçildi.', store:'Siparişler yalnızca kendi kuryelerinize yönlenecek (Sarga havuzuna düşmez).', sarga:'Siparişler Sarga Kurye havuzuna yönlenecek.' };
+          toast(lbls[e.target.value] || 'Teslimat kanalı güncellendi.'); render();
+        }
         else if (e.target.id==='posUseCredChk'){state.posUseStoreCredit=e.target.checked;render();}
         else if (e.target.id==='termSwitchSel'){state.terminalId=e.target.value;localStorage.setItem(K.TERMINAL,state.terminalId);toast('🖥️ Işjeň terminal: '+state.terminalId);render();}
         else if (e.target.hasAttribute('data-stf-doc-exp')){ const sid2=e.target.getAttribute('data-stf-doc-exp'), s=state.staff.find(x=>String(x.id)===sid2); if(s){ s.docExpiry=e.target.value; saveJSON(K.STAFF,state.staff); toast('Belge bitiş tarihi kaydedildi.'); render(); } }
@@ -10094,7 +10240,7 @@ setInterval(() => { try { ledgerSync(); v29ReviewScan(); } catch (e) {} }, 60000
         if (el('#dismissAlarmBtn')){state.hasAlarm=false;render();return;}
         if (el('#viewSiteBtn')){const u=(CONFIG.CLIENT_SITE_URL||localStorage.getItem(K.CLIENT_URL)||'').trim(); if(u)window.open(u,'_blank'); else toast('⚙️ Sazlamalardan müşderi saýtynyň salgysyny ýazyň'); return;}
         if (el('#logoutBtn')){state.session=null;localStorage.removeItem(K.SESSION);if(sb)sb.auth.signOut();render();return;}
-        if (el('#toggleOpenBtn')){await saveStoreFields({isOpen:currentStore().isOpen===false});render();return;}
+        if (el('#toggleOpenBtn')){const nextOpen=currentStore().isOpen===false;await saveStoreFields({isOpen:nextOpen,pauseUntil:null});render();return;}
         if (el('[data-busy-set]')){const m=Number(el('[data-busy-set]').getAttribute('data-busy-set'));await saveStoreFields({busyExtraMin:m});toast(m?('Yoğunluk modu: +'+m+' dk'):'Yoğunluk: Normal');render();return;}
         if (el('[data-weather-set]')){const w=Number(el('[data-weather-set]').getAttribute('data-weather-set'));await saveStoreFields({weatherMode:w>0,weatherExtraMin:w,busyExtraMin:w>0?Math.max(Number(currentStore().busyExtraMin||0),w):0});toast(w?('Hava durumu modu: +'+w+' dk'):'Hava durumu: Normal');render();return;}
         if (el('[data-del-store-cour]')){const cid=el('[data-del-store-cour]').getAttribute('data-del-store-cour');state.couriers=state.couriers.filter(c=>String(c.id)!==String(cid));saveJSON(K.COURIERS,state.couriers);if(sb&&navigator.onLine)sb.from('couriers').delete().eq('id',cid).then(()=>{});toast('Dükkan kuryesi silindi');render();return;}
@@ -10116,7 +10262,7 @@ setInterval(() => { try { ledgerSync(); v29ReviewScan(); } catch (e) {} }, 60000
         if (el('[data-tab]')){const _nt=el('[data-tab]').getAttribute('data-tab'); if(!canSeeTab(_nt)){toast('Bu bölüme erişim yetkiniz bulunmamaktadır.');return;} state.tab=_nt;state.mobileSideOpen=false;if(state.tab==='settings'){const st=currentStore();state.setLogoImg=st.logoUrl||'';state.setCoverImg=st.coverUrl||'';}render();return;}
         if (el('[data-pst]')){state.prodSubTab=el('[data-pst]').getAttribute('data-pst');render();return;}
         if (el('[data-rr]')){state.reportRange=el('[data-rr]').getAttribute('data-rr');render();return;}
-        if (el('#openKdsBtn')){renderKds();document.getElementById('kdsOverlay').classList.add('open'); enhanceUiContainer(document.getElementById('kdsOverlay'));return;}
+        if (el('#openKdsBtn')){renderKds();document.getElementById('kdsOverlay')?.classList.add('open');return;}
         if (el('#sendWeeklyTgBtn')){sendWeeklyTelegram();return;}
         if (el('#setup2faBtn')){
           const sRes = await callEdgeGateway('totp_setup', { email: state.session?.email || '' });
@@ -10609,6 +10755,15 @@ setInterval(() => { try { ledgerSync(); v29ReviewScan(); } catch (e) {} }, 60000
           document.getElementById('kpiPickerModal').classList.add('open'); return;
         }
         if (el('#toggleThemeBtn')){state.theme=state.theme==='light'?'dark':'light';localStorage.setItem(K.THEME,state.theme);applyTheme();render();return;}
+        if (el('[data-set-lang]')){
+          const nl = el('[data-set-lang]').getAttribute('data-set-lang');
+          if (nl && state.lang !== nl) {
+            state.lang = nl; localStorage.setItem(K.LANG, nl);
+            const lbls = { tr:'Uygulama dili: Türkçe', ru:'Язык интерфейса: Русский', tk:'Programma dili: Türkmençe' };
+            toast(lbls[nl] || nl.toUpperCase()); render();
+          }
+          return;
+        }
         if (el('#toggleMuteBtn')){state.muted=!state.muted;localStorage.setItem(K.MUTED,state.muted?'1':'0');toast(state.muted?'🔇 Alarm sesi ýapyldy':'🔊 Alarm sesi açyldy');render();return;}
         if (el('#installPwaBtn') && deferredPwaPrompt){deferredPwaPrompt.prompt();deferredPwaPrompt=null;render();return;}
         if (el('#syncIdbBtn')){mirrorAllToIdb();return;}
@@ -10739,6 +10894,35 @@ setInterval(() => { try { ledgerSync(); v29ReviewScan(); } catch (e) {} }, 60000
         }
         if (el('[data-edit-store-cour]')){ openEditCourierModal(el('[data-edit-store-cour]').getAttribute('data-edit-store-cour')); return; }
         if (el('[data-quick-off-cour]')){ await setCourierDutyStatus(el('[data-quick-off-cour]').getAttribute('data-quick-off-cour'), 'off_duty'); return; }
+        if (el('[data-toggle-cmode]')){
+          state.cmodeOpen = !state.cmodeOpen;
+          render(); return;
+        }
+        if (el('[data-set-cmode]')){
+          const mode = el('[data-set-cmode]').getAttribute('data-set-cmode');
+          state.cmodeOpen = false;
+          if ((currentStore()?.courierMode || 'store') === mode) { render(); return; }
+          await saveStoreFields({ courierMode: mode });
+          const lbls = {
+            store: 'Teslimat yöntemi: Kendi Kuryem (Sarga havuzuna düşmez).',
+            auto:  'Teslimat yöntemi: Önce Kuryem, Yoksa Sarga.',
+            sarga: 'Teslimat yöntemi: Sarga Kurye.'
+          };
+          toast(lbls[mode] || 'Teslimat yöntemi güncellendi.'); render(); return;
+        }
+        if (el('[data-transfer-scope]')){
+          const b = el('[data-transfer-scope]'), scope = b.getAttribute('data-transfer-scope'), code = b.getAttribute('data-transfer-code');
+          const o = myOrders().find(x => x.code === code); if (!o) return;
+          o.courierScope = scope;
+          if (scope === 'sarga') { o.courierName = ''; }
+          saveJSON(K.ORDERS, state.orders); broadcastSync();
+          if (sb && navigator.onLine) {
+            await sb.from('orders').update({ courier_scope: scope, courier_name: o.courierName || null }).eq('code', o.code).eq('store_id', sid());
+          }
+          await logAudit(scope === 'sarga' ? 'Sarga Kuryeye aktarıldı' : 'Dükkan Kuryesine alındı', o.code);
+          toast(scope === 'sarga' ? (o.code + ' Sarga Kurye havuzuna aktarıldı.') : (o.code + ' kendi kurye havuzunuza alındı.'));
+          render(); return;
+        }
         if (el('[data-del-slot]')){const sls=[...getStoreSlots()];sls.splice(Number(el('[data-del-slot]').getAttribute('data-del-slot')),1);await saveStoreFields({timeSlots:sls});render();return;}
         if (el('[data-sub-create]')){
           const id = el('[data-sub-create]').getAttribute('data-sub-create'), x = mySubs().find(s=>String(s.id)===id); if (!x) return;
@@ -11213,7 +11397,8 @@ async function setCourierDutyStatus(cid, newStatus) {
   c.active = (newStatus === 'on_duty');
   saveJSON(K.COURIERS, state.couriers);
   if (sb && navigator.onLine) {
-    sb.from('couriers').update({ active: c.active }).eq('id', c.id).then(() => {});
+    const r = await sb.from('couriers').update({ active: c.active, duty_status: newStatus }).eq('id', c.id);
+    if (r && r.error) sb.from('couriers').update({ active: c.active }).eq('id', c.id).then(() => {});
   }
   const otWarn = (newStatus === 'on_duty' && !isWithinCourierHours(c, now));
   await logAudit('Kurye durumu', c.name + ' → ' + COURIER_DUTY_META[newStatus].label + (otWarn ? ' (Fazla Mesai)' : ''));
@@ -11233,6 +11418,7 @@ function openEditCourierModal(cid) {
   document.getElementById('ecMaxPkg').value = c.maxPackages || 3;
   document.getElementById('ecDutyStatus').value = getCourierDutyStatus(c);
   document.getElementById('ecEmergency').value = c.emergencyPhone || '';
+  document.getElementById('ecLoginPin').value = c.loginPin || '';
   document.getElementById('ecSchedOn').checked = !!sc.enabled;
   document.getElementById('ecFrom').value = sc.from || '09:00';
   document.getElementById('ecTo').value = sc.to || '22:00';
@@ -11257,6 +11443,7 @@ document.getElementById('editCourierForm')?.addEventListener('submit', async e =
   c.plate = document.getElementById('ecPlate').value.trim();
   c.maxPackages = Math.max(1, Number(document.getElementById('ecMaxPkg').value || 3));
   c.emergencyPhone = document.getElementById('ecEmergency').value.trim();
+  c.loginPin = (document.getElementById('ecLoginPin')?.value || '').trim();
   c.statusNote = document.getElementById('ecStatusNote').value.trim();
   c.note = document.getElementById('ecNote').value.trim();
   c.schedule = {
@@ -11272,7 +11459,7 @@ document.getElementById('editCourierForm')?.addEventListener('submit', async e =
   }
   await setCourierDutyStatus(c.id, newDuty);
   if (sb && navigator.onLine) {
-    const r = await sb.from('couriers').update({ name: c.name, phone: c.phone, vehicle: c.vehicle, plate: c.plate, note: c.note, active: c.active }).eq('id', c.id);
+    const r = await sb.from('couriers').update({ name: c.name, phone: c.phone, vehicle: c.vehicle, plate: c.plate, note: c.note, active: c.active, duty_status: c.dutyStatus, schedule: c.schedule, max_packages: c.maxPackages, login_pin: c.loginPin, status_note: c.statusNote, emergency_phone: c.emergencyPhone }).eq('id', c.id);
     if (r && r.error) sb.from('couriers').update({ name: c.name, phone: c.phone }).eq('id', c.id).then(() => {});
   }
   document.getElementById('editCourierModal').classList.remove('open');
@@ -11403,20 +11590,5 @@ window.addEventListener('storage', e => { if (e.key === K.PRODUCTS && state.sess
     })();
   </script>
 <script src="./sarga-bridge.js"></script>
-<script>
-  (function muteContractBanner(){
-    const hide = () => {
-      document.querySelectorAll('body > div, #root > div, .net-banner').forEach(el => {
-        if (el.id === 'root' || el.id === 'toast' || el.classList.contains('modal-overlay')) return;
-        const txt = (el.textContent || '').toLowerCase();
-        if (txt.includes('sözleşme') && (txt.includes('güncellen') || txt.includes('onay') || txt.includes('yenilen'))) {
-          el.style.display = 'none';
-        }
-      });
-    };
-    hide();
-    new MutationObserver(hide).observe(document.body, { childList:true, subtree:true });
-  })();
-</script>
 </body>
 </html>
