@@ -2337,11 +2337,27 @@ return;
           slots:          ['restaurant','florist','bakery'],
           subs:           ['restaurant','market'],
           suppliers:      ['market','hardware','restaurant','florist','bakery'],
-          wholesale:      ['market','hardware']
+          wholesale:      ['market','hardware'],
+          stock_tracking: ['market','hardware','florist']
         };
         return !rules[key] || rules[key].includes(tp);
       }
       const sectorAllows = adminAllows;
+      const usesStock = () => adminAllows('stock_tracking');
+
+      function applyProdModalStoreMode() {
+        const hasStk = usesStock();
+        const setVis = (id, show) => { const f = document.getElementById(id)?.closest('.field'); if (f) f.style.display = show ? '' : 'none'; };
+        ['pmStock','pmMinStock','pmBarcode','pmAltBarcodes','pmAisle','pmCaseSize','pmCaseQty','pmParLevel','pmBackStock','pmConsign','pmMaxQty'].forEach(id => setVis(id, hasStk));
+        setVis('pmExpiry', adminAllows('skt'));
+        setVis('pmWeighted', adminAllows('scale'));
+        setVis('pmStation', adminAllows('kitchen_ticket'));
+        setVis('pmWholesale', adminAllows('wholesale'));
+        document.querySelectorAll('#prodForm .form-2, #prodForm .form-3, #prodForm .form-4').forEach(row => {
+          const fields = [...row.querySelectorAll(':scope > .field')];
+          if (fields.length) row.style.display = fields.every(f => f.style.display === 'none') ? 'none' : '';
+        });
+      }
       const myOrders = () => state.orders.filter(o => o.storeId === sid());
       const myProducts = () => state.products.filter(p => p.storeId === sid()).sort((a,b)=>(a.sortOrder||0)-(b.sortOrder||0));
       const myCoupons = () => state.coupons.filter(c => c.storeId === sid());
@@ -2569,9 +2585,11 @@ return;
         const withCost = products.filter(p => p.costPrice > 0);
         const avgMar = withCost.length ? withCost.reduce((s,p)=>s+(p.price-p.costPrice)/p.price,0)/withCost.length : 0.3;
         if (avgMar < 0.2) { score -= 15; acts.push('📉 Ortaça peýda marjy pes ('+Math.round(avgMar*100)+'%) — bahalary barla'); }
-        const outCnt = products.filter(p => p.stockQty !== null && p.stockQty <= Number(p.minStock||5)).length;
-        if (outCnt > 0) { score -= Math.min(20, outCnt*4); acts.push('🛒 '+outCnt+' haryt emniýet stogyndan pes — sargyt et'); }
-        const incCat = products.filter(p => !p.imageUrl || !p.costPrice || !p.barcode).length;
+        if (usesStock()) {
+          const outCnt = products.filter(p => !p.archived && p.stockQty !== null && p.stockQty <= Number(p.minStock||5)).length;
+          if (outCnt > 0) { score -= Math.min(20, outCnt*4); acts.push(outCnt + ' ürün kritik stok altında'); }
+        }
+        const incCat = products.filter(p => !p.archived && (!p.imageUrl || !p.costPrice || (usesStock() && !p.barcode))).length;
         if (products.length && (incCat / products.length) > 0.25) { score -= 12; acts.push('🩺 Katalogda '+incCat+' harytda kem maglumat bar'); }
         const prepList = week.filter(o => o.acceptedAt && o.readyAt);
         const avgP = prepList.length ? prepList.reduce((s,o)=>s+(o.readyAt-o.acceptedAt)/60000,0)/prepList.length : 12;
@@ -5073,7 +5091,7 @@ return;
             await runAutoRules('order_gt', { order:o, total:o.total });
             for (const it of (o.items||[])) {
               const p = myProducts().find(x => x.id === it.id);
-              if (p && p.stockQty !== null) {
+              if (usesStock() && p && p.stockQty !== null) {
                 p.stockQty = Math.max(0, p.stockQty - Number(it.qty||1));
                 deductFifoLots(p, it.qty);
                 if (p.stockQty === 0) { p.inStock = false; await runAutoRules('stock_zero', { title:p.title, qty:0 }); }
@@ -5423,10 +5441,10 @@ return;
           '<div class="ux-filterbar" style="padding:0;border:none;background:transparent;margin-bottom:12px;">' +
             '<div class="ux-filterbar-grp" style="flex:1;">' +
               '<input id="posSearchInp" class="search-inp" style="flex:1;min-width:190px;" placeholder="Ürün, barkod veya PLU kodu ara..." value="'+esc(state.posSearch)+'" />' +
-              '<button type="button" class="pill-btn open" id="openCamPosBtn">Barkod Tara</button>' +
+              (usesStock() ? '<button type="button" class="pill-btn open" id="openCamPosBtn">Barkod Tara</button>' : '') +
             '</div>' +
             '<div class="ux-filterbar-grp">' +
-              '<button type="button" class="pill-btn" id="openScaleBtn">Tartı & Gramaj</button>' +
+              (adminAllows('scale') ? '<button type="button" class="pill-btn" id="openScaleBtn">Tartı & Gramaj</button>' : '') +
               '<button type="button" class="pill-btn" id="openPriceCheckBtn">Fiyat Sorgula</button>' +
               '<button type="button" class="pill-btn" id="openEscPosBtn">Yazıcı</button>' +
               (sectorAllows('wholesale') ? '<button type="button" class="pill-btn '+(state.posWholesale?'busy':'')+'" id="toggleWholesaleBtn">'+(state.posWholesale?'Toptan: Açık':'Toptan')+'</button>' : '') +
@@ -5435,7 +5453,7 @@ return;
           takeawayBox +
           (favs.length ? '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;align-items:center;"><span class="k-l" style="margin-right:2px;">Hızlı:</span>' + favs.map(p => '<button type="button" class="pos-fav-chip" data-pos-add="'+esc(p.id)+'"><span>'+esc(p.title.slice(0,18))+'</span><b>'+fmt(p.price)+'</b></button>').join('') + '</div>' : '') +
           (bundles.length ? '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;">' + bundles.map(b => '<button type="button" class="pos-fav-chip" style="border-color:rgba(139,92,246,.35);" data-pos-bundle="'+b.id+'">'+esc(b.name)+' <b>'+fmt(b.price)+'</b></button>').join('') + '</div>' : '') +
-          '<div class="pos-grid">' + (filtered.length ? filtered.map(p=>'<button type="button" class="pos-tile" data-pos-add="'+esc(p.id)+'"><div class="pos-thumb">'+(p.imageUrl?'<img src="'+esc(resolveMediaSrc(p.imageUrl))+'"/>':(p.emoji||'📦'))+'</div><strong style="font-size:12.5px;line-height:1.25;">'+esc(p.title)+(p.maxQtyPerOrder?' <small style="color:#b45309;">[≤'+p.maxQtyPerOrder+']</small>':'')+'</strong><div style="display:flex;justify-content:space-between;align-items:center;margin-top:auto;"><span style="color:#059669;font-weight:800;font-size:13.5px;">'+fmt(p.price)+'</span>'+(p.stockQty!==null?'<small style="color:var(--sub);font-size:10.5px;">Stok '+p.stockQty+'</small>':'')+'</div></button>').join('') : '<div class="empty" style="grid-column:1/-1;padding:28px;">"' + esc(state.posSearch) + '" aramasına uygun ürün bulunamadı.</div>') + '</div></div>' +
+          '<div class="pos-grid">' + (filtered.length ? filtered.map(p=>{ const isOut = p.inStock === false; return '<button type="button" class="pos-tile" style="'+(isOut?'opacity:.48;':'')+'" data-pos-add="'+esc(p.id)+'"><div class="pos-thumb">'+(p.imageUrl?'<img src="'+esc(resolveMediaSrc(p.imageUrl))+'"/>':(p.emoji||'📦'))+'</div><strong style="font-size:12.5px;line-height:1.25;">'+esc(p.title)+(p.maxQtyPerOrder?' <small style="color:#b45309;">[≤'+p.maxQtyPerOrder+']</small>':'')+'</strong><div style="display:flex;justify-content:space-between;align-items:center;margin-top:auto;"><span style="color:#059669;font-weight:800;font-size:13.5px;">'+fmt(p.price)+'</span>'+(isOut?'<span class="stock-pill stock-out" style="font-size:10px;">Tükendi</span>':(usesStock()&&p.stockQty!==null?'<small style="color:var(--sub);font-size:10.5px;">Stok '+p.stockQty+'</small>':''))+'</div></button>'; }).join('') : '<div class="empty" style="grid-column:1/-1;padding:28px;">"' + esc(state.posSearch) + '" aramasına uygun ürün bulunamadı.</div>') + '</div></div>' +
 
           '<form id="posForm" class="card" style="position:sticky;top:72px;">' +
             (voidLeft > 0 ? '<div class="void-bar"><span>Son satış: ' + esc(state.lastPosSale.code) + ' (' + fmt(state.lastPosSale.total) + ')</span><button type="button" id="quickVoidBtn" style="border:none;background:#fff;color:#991b1b;padding:5px 10px;border-radius:8px;font-weight:900;cursor:pointer;">Geri Al (<span id="voidSecTxt">' + voidLeft + '</span>s)</button></div>' : '') +
@@ -5497,8 +5515,10 @@ return;
         const now = Date.now(), soonExp = adminAllows('skt') ? products.filter(p => !p.archived && p.expiryDate && (new Date(p.expiryDate).getTime()-now)<=3*86400000) : [];
         const lowMar = products.filter(p => !p.archived && p.costPrice > 0 && ((p.price-p.costPrice)/p.price) < 0.15);
         const cats = [...new Set(products.filter(p=>!p.archived).map(p => p.cat || 'Genel'))];
+        const hasStock = usesStock();
         if (['count','branches'].includes(state.prodSubTab)) state.prodSubTab = 'list';
-        if (state.prodSubTab === 'po' && !feat('po')) state.prodSubTab = 'list';
+        if (state.prodSubTab === 'po' && (!feat('po') || !hasStock)) state.prodSubTab = 'list';
+        if (state.prodSubTab === 'buy' && !hasStock) state.prodSubTab = 'list';
         if (state.prodSubTab === 'skt' && !adminAllows('skt')) state.prodSubTab = 'list';
 
         let sub = '';
@@ -5602,9 +5622,8 @@ return;
                     [
                       ['web','Vitrin (Açık / Gizli)', ic.webOn], ['edit','Düzenle', ic.edit],
                       ...(showPosFav ? [['fav','Kasa Hızlı Tuşu', ic.favOn]] : []),
-                      ['fire','Hızlı Fire / Stok Düş', ic.fire], ['hold','Müşteri İçin Ayır', ic.hold],
-                      ['ledger','Stok Hareket Ekstresi', ic.ledger], ['phist','Alış & Fiyat Geçmişi', ic.phist],
-                      ['barcode','Barkod Etiketi', ic.barcode], ['dup','Ürünü Kopyala', ic.dup],
+                      ...(hasStock ? [['fire','Hızlı Fire / Stok Düş', ic.fire], ['hold','Müşteri İçin Ayır', ic.hold], ['ledger','Stok Hareket Ekstresi', ic.ledger], ['barcode','Barkod Etiketi', ic.barcode]] : []),
+                      ['phist','Fiyat Geçmişi', ic.phist], ['dup','Ürünü Kopyala', ic.dup],
                       ['arch','Arşivle', ic.arch], ['del','Ürünü Sil', ic.del]
                     ].map(([k, lbl, svg]) => '<label class="more-dd-item" data-ico-done="1" style="cursor:pointer;justify-content:space-between;"><span style="display:inline-flex;align-items:center;gap:8px;">'+svg+'<span>'+lbl+'</span></span><input type="checkbox" data-prod-act-pin="'+k+'"'+(state.prodRowActs.includes(k)?' checked':'')+' /></label>').join('') +
                   '</div></details>';
@@ -5634,9 +5653,11 @@ return;
               '<div class="form-3">' +
                 '<div style="display:flex;gap:5px;"><input id="bulkCatInp" class="search-inp" style="min-width:0;flex:1;" placeholder="Yeni Kategori..." /><button type="button" class="ico-btn ok" id="applyBulkCatBtn" style="height:36px;">Kategori</button></div>' +
                 '<div style="display:flex;gap:5px;"><select id="bulkPriceMode" class="search-inp" style="min-width:0;width:78px;padding:5px;"><option value="pct">%</option><option value="set">Sabit</option></select><input id="bulkPriceVal" type="number" step="0.5" placeholder="+10/-5" class="search-inp" style="min-width:0;width:74px;" /><input id="bulkPriceReason" placeholder="Neden *" class="search-inp" style="min-width:0;flex:1;" /><button type="button" class="ico-btn edit" id="applyBulkPriceBtn" style="height:36px;">Fiyat</button></div>' +
-                '<div style="display:flex;gap:5px;"><select id="bulkStockMode" class="search-inp" style="min-width:0;width:78px;padding:5px;"><option value="add">Ekle</option><option value="sub">Düş</option><option value="set">Sabitle</option></select><input id="bulkStockVal" type="number" min="0" value="10" class="search-inp" style="min-width:0;width:74px;" /><button type="button" class="ico-btn warn" id="applyBulkStockBtn" style="height:36px;">Stok</button></div>' +
+                (hasStock
+                  ? '<div style="display:flex;gap:5px;"><select id="bulkStockMode" class="search-inp" style="min-width:0;width:78px;padding:5px;"><option value="add">Ekle</option><option value="sub">Düş</option><option value="set">Sabitle</option></select><input id="bulkStockVal" type="number" min="0" value="10" class="search-inp" style="min-width:0;width:74px;" /><button type="button" class="ico-btn warn" id="applyBulkStockBtn" style="height:36px;">Stok</button></div>'
+                  : '<div style="display:flex;gap:5px;"><button type="button" class="ico-btn ok" style="flex:1;height:36px;justify-content:center;" data-bulk-instock="1">Mevcut Yap</button><button type="button" class="ico-btn del" style="flex:1;height:36px;justify-content:center;" data-bulk-instock="0">Tükendi Yap</button></div>') +
               '</div></div>' : '') +
-            '<div class="table-wrap" data-virtual-list="products" style="max-height:580px;overflow-y:auto;"><table><thead><tr><th style="width:34px;"><input type="checkbox" id="selAllProdsChk" title="Tümünü Seç" /></th><th>Ürün & Yayın Durumu</th><th>Fiyat / Kâr</th><th>Stok</th><th style="text-align:right;">İşlemler</th></tr></thead><tbody>' +
+            '<div class="table-wrap" data-virtual-list="products" style="max-height:580px;overflow-y:auto;"><table><thead><tr><th style="width:34px;"><input type="checkbox" id="selAllProdsChk" title="Tümünü Seç" /></th><th>Ürün & Yayın Durumu</th><th>Fiyat / Kâr</th><th>'+(hasStock?'Stok':'Menü Durumu')+'</th><th style="text-align:right;">İşlemler</th></tr></thead><tbody>' +
             (pagedList.map((p, idx)=>{
               const mar=p.costPrice?Math.round(((p.price-p.costPrice)/p.price)*100):null;
               const isPSel = state.selectedProdIds.includes(p.id);
@@ -5654,11 +5675,13 @@ return;
                 { k:'web',     btn:'<button type="button" class="ico-btn act-ico '+(isWeb?'ok':'del')+'" data-ico-done="1" data-tog-web="'+pid+'" data-tip="'+(isWeb?'Vitrinde Açık (Gizlemek için tıkla)':'Vitrinde Gizli (Açmak için tıkla)')+'">'+(isWeb?ic.webOn:ic.webOff)+'</button>', menu:'<button type="button" class="more-dd-item" data-ico-done="1" data-tog-web="'+pid+'">'+(isWeb?ic.webOff:ic.webOn)+'<span>'+(isWeb?'Vitrinden Gizle':'Vitrinde Göster')+'</span></button>' },
                 { k:'edit',    btn:'<button type="button" class="ico-btn act-ico edit" data-ico-done="1" data-edit="'+pid+'" data-tip="Ürünü Düzenle">'+ic.edit+'</button>', menu:'<button type="button" class="more-dd-item" data-ico-done="1" data-edit="'+pid+'">'+ic.edit+'<span>Ürünü Düzenle</span></button>' },
                 ...(showPosFav ? [{ k:'fav', btn:'<button type="button" class="ico-btn act-ico '+(p.posFavorite?'warn':'')+'" data-ico-done="1" data-fav-pos="'+pid+'" data-tip="'+(p.posFavorite?'Kasa Hızlı Tuşunda (Çıkar)':'Kasa Hızlı Tuşuna Ekle')+'">'+(p.posFavorite?ic.favOn:ic.favOff)+'</button>', menu:'<button type="button" class="more-dd-item" data-ico-done="1" data-fav-pos="'+pid+'">'+(p.posFavorite?ic.favOn:ic.favOff)+'<span>'+(p.posFavorite?'Kasa Hızlı Tuşundan Çıkar':'Kasa Hızlı Tuşuna Ekle')+'</span></button>' }] : []),
-                { k:'fire',    btn:'<button type="button" class="ico-btn act-ico warn" data-ico-done="1" data-stock-act="'+pid+'" data-tip="Hızlı Fire / Stok Düş">'+ic.fire+'</button>', menu:'<button type="button" class="more-dd-item" data-ico-done="1" data-stock-act="'+pid+'">'+ic.fire+'<span>Hızlı Fire / Stok Düş</span></button>' },
-                { k:'hold',    btn:'<button type="button" class="ico-btn act-ico" data-ico-done="1" data-hold-prod="'+pid+'" data-tip="Müşteri İçin Ayır">'+ic.hold+'</button>', menu:'<button type="button" class="more-dd-item" data-ico-done="1" data-hold-prod="'+pid+'">'+ic.hold+'<span>Müşteri İçin Ayır</span></button>' },
-                { k:'ledger',  btn:'<button type="button" class="ico-btn act-ico edit" data-ico-done="1" data-stock-ledger="'+pid+'" data-tip="Stok Hareket Ekstresi">'+ic.ledger+'</button>', menu:'<button type="button" class="more-dd-item" data-ico-done="1" data-stock-ledger="'+pid+'">'+ic.ledger+'<span>Stok Hareket Ekstresi</span></button>' },
+                ...(hasStock ? [
+                  { k:'fire',    btn:'<button type="button" class="ico-btn act-ico warn" data-ico-done="1" data-stock-act="'+pid+'" data-tip="Hızlı Fire / Stok Düş">'+ic.fire+'</button>', menu:'<button type="button" class="more-dd-item" data-ico-done="1" data-stock-act="'+pid+'">'+ic.fire+'<span>Hızlı Fire / Stok Düş</span></button>' },
+                  { k:'hold',    btn:'<button type="button" class="ico-btn act-ico" data-ico-done="1" data-hold-prod="'+pid+'" data-tip="Müşteri İçin Ayır">'+ic.hold+'</button>', menu:'<button type="button" class="more-dd-item" data-ico-done="1" data-hold-prod="'+pid+'">'+ic.hold+'<span>Müşteri İçin Ayır</span></button>' },
+                  { k:'ledger',  btn:'<button type="button" class="ico-btn act-ico edit" data-ico-done="1" data-stock-ledger="'+pid+'" data-tip="Stok Hareket Ekstresi">'+ic.ledger+'</button>', menu:'<button type="button" class="more-dd-item" data-ico-done="1" data-stock-ledger="'+pid+'">'+ic.ledger+'<span>Stok Hareket Ekstresi</span></button>' },
+                  { k:'barcode', btn:'<button type="button" class="ico-btn act-ico" data-ico-done="1" data-bclabel="'+pid+'" data-tip="Barkod Etiketi Yazdır">'+ic.barcode+'</button>', menu:'<button type="button" class="more-dd-item" data-ico-done="1" data-bclabel="'+pid+'">'+ic.barcode+'<span>Barkod Etiketi Yazdır</span></button>' }
+                ] : []),
                 { k:'phist',   btn:'<button type="button" class="ico-btn act-ico" data-ico-done="1" data-phist="'+pid+'" data-tip="Alış & Fiyat Geçmişi">'+ic.phist+'</button>', menu:'<button type="button" class="more-dd-item" data-ico-done="1" data-phist="'+pid+'">'+ic.phist+'<span>Alış & Fiyat Geçmişi</span></button>' },
-                { k:'barcode', btn:'<button type="button" class="ico-btn act-ico" data-ico-done="1" data-bclabel="'+pid+'" data-tip="Barkod Etiketi Yazdır">'+ic.barcode+'</button>', menu:'<button type="button" class="more-dd-item" data-ico-done="1" data-bclabel="'+pid+'">'+ic.barcode+'<span>Barkod Etiketi Yazdır</span></button>' },
                 { k:'dup',     btn:'<button type="button" class="ico-btn act-ico copy" data-ico-done="1" data-dup="'+pid+'" data-tip="Ürünü Kopyala">'+ic.dup+'</button>', menu:'<button type="button" class="more-dd-item" data-ico-done="1" data-dup="'+pid+'">'+ic.dup+'<span>Ürünü Kopyala</span></button>' },
                 { k:'arch',    btn:'<button type="button" class="ico-btn act-ico" data-ico-done="1" data-arch-prod="'+pid+'" data-tip="'+(p.archived?'Arşivden Çıkar':'Arşivle')+'">'+ic.arch+'</button>', menu:'<button type="button" class="more-dd-item" data-ico-done="1" data-arch-prod="'+pid+'">'+ic.arch+'<span>'+(p.archived?'Arşivden Çıkar':'Arşivle')+'</span></button>' },
                 { k:'del',     btn:'<button type="button" class="ico-btn act-ico del" data-ico-done="1" data-del="'+pid+'" data-tip="Ürünü Sil">'+ic.del+'</button>', menu:'<button type="button" class="more-dd-item danger" data-ico-done="1" data-del="'+pid+'">'+ic.del+'<span>Ürünü Sil</span></button>' }
@@ -5669,7 +5692,9 @@ return;
                 '<td><div style="display:flex;align-items:center;gap:10px;"><div class="tbl-thumb">'+(p.imageUrl?'<img src="'+esc(resolveMediaSrc(p.imageUrl))+'"/>':(p.emoji||'📦'))+'</div><div><b>'+esc(p.title)+'</b> ' + modBadge + (p.inStock===false?' <span class="stock-pill stock-out">Stok Dışı</span>':'') +
                 '<div style="font-size:11.5px;color:var(--sub);">'+esc(p.cat||'Genel')+' • '+esc(p.unit||'1 adet')+(p.aisle?' • Raf: '+esc(p.aisle):'')+(p.supplierName?' • '+esc(p.supplierName):'')+'</div></div></div></td>' +
                 '<td>'+(state.excelEditMode?'<input type="number" step="0.5" class="excel-inp" data-xl-p="'+pid+'" data-xl-f="price" value="'+p.price+'" /> <input class="excel-inp" style="width:74px;" data-xl-p="'+pid+'" data-xl-f="cat" value="'+esc(p.cat||'Genel')+'" />':'<b>'+fmt(p.price)+'</b>'+(!curPerms().hideCost && mar!==null?' <span class="stock-pill '+(mar<15?'stock-out':'stock-ok')+'">%'+mar+'</span>':''))+'</td>' +
-                '<td>'+(state.excelEditMode?'<input type="number" class="excel-inp" style="width:64px;" data-xl-p="'+pid+'" data-xl-f="stockQty" value="'+(p.stockQty??'')+'" placeholder="∞" /> <input class="excel-inp" style="width:78px;" data-xl-p="'+pid+'" data-xl-f="aisle" value="'+esc(p.aisle||'')+'" placeholder="Raf" />':(p.stockQty!==null?'<span class="stock-pill '+(p.stockQty<=(p.minStock||5)?'stock-low':'stock-ok')+'">'+p.stockQty+' adet</span>':'Sınırsız')+(adminAllows('skt')&&p.expiryDate?'<div style="font-size:10.5px;color:var(--sub);">SKT: '+p.expiryDate+'</div>':''))+'</td>' +
+                '<td>'+(hasStock
+                  ? (state.excelEditMode?'<input type="number" class="excel-inp" style="width:64px;" data-xl-p="'+pid+'" data-xl-f="stockQty" value="'+(p.stockQty??'')+'" placeholder="∞" /> <input class="excel-inp" style="width:78px;" data-xl-p="'+pid+'" data-xl-f="aisle" value="'+esc(p.aisle||'')+'" placeholder="Raf" />':(p.stockQty!==null?'<span class="stock-pill '+(p.stockQty<=(p.minStock||5)?'stock-low':'stock-ok')+'">'+p.stockQty+' adet</span>':'Sınırsız')+(adminAllows('skt')&&p.expiryDate?'<div style="font-size:10.5px;color:var(--sub);">SKT: '+p.expiryDate+'</div>':''))
+                  : '<div style="display:inline-flex;align-items:center;gap:7px;"><label class="switch" title="Malzeme bittiyse tek tıkla kapatın"><input type="checkbox" data-tog-instock="'+pid+'"'+(p.inStock!==false?' checked':'')+' /><span class="slider"></span></label><span class="stock-pill '+(p.inStock!==false?'stock-ok':'stock-out')+'">'+(p.inStock!==false?'Mevcut':'Tükendi')+'</span></div>')+'</td>' +
                 '<td style="text-align:right;white-space:nowrap;"><div style="display:inline-flex;gap:5px;align-items:center;">' +
                   visibleBtns +
                   (hiddenItems ? '<details class="more-dd"><summary title="Diğer işlemler">'+dotsSvg+'</summary><div class="more-dd-panel">'+hiddenItems+'</div></details>' : '') +
@@ -5680,8 +5705,8 @@ return;
         return '<div class="ux-subnav">' +
           '<div class="seg-group">' +
             '<button type="button" class="seg-btn'+(state.prodSubTab==='list'?' active':'')+'" data-pst="list">Ürünler ('+products.filter(p=>!p.archived).length+')</button>' +
-            (feat('po') ? '<button type="button" class="seg-btn'+(state.prodSubTab==='po'?' active':'')+'" data-pst="po">Mal Kabul</button>' : '') +
-            '<button type="button" class="seg-btn'+(state.prodSubTab==='buy'?' active':'')+'" data-pst="buy">Alınacaklar</button>' +
+            (hasStock && feat('po') ? '<button type="button" class="seg-btn'+(state.prodSubTab==='po'?' active':'')+'" data-pst="po">Mal Kabul</button>' : '') +
+            (hasStock ? '<button type="button" class="seg-btn'+(state.prodSubTab==='buy'?' active':'')+'" data-pst="buy">Alınacaklar</button>' : '') +
             (adminAllows('skt') ? '<button type="button" class="seg-btn'+(state.prodSubTab==='skt'?' active':'')+'" data-pst="skt">SKT</button>' : '') +
             (adminAllows('waste') ? '<button type="button" class="seg-btn'+(state.prodSubTab==='waste'?' active':'')+'" data-pst="waste">Fire</button>' : '') +
             '<button type="button" class="seg-btn'+(state.prodSubTab==='suppliers'?' active':'')+'" data-pst="suppliers">Tedarikçiler</button>' +
@@ -5695,7 +5720,7 @@ return;
               '<label class="file-lbl" style="background:#2563eb;justify-content:center;">CSV Ürün Yükle<input type="file" accept=".csv" id="csvImportFile" /></label>' +
               '<button type="button" class="pill-btn" id="printA4LabelsBtn">Fiyat Etiketleri (A4)</button>' +
               '<button type="button" class="pill-btn '+(state.showArchivedProds?'violet':'')+'" id="toggleArchProdsBtn">'+(state.showArchivedProds?'Aktif Ürünlere Dön':'Arşiv ('+products.filter(p=>p.archived).length+')')+'</button>' +
-              '<button type="button" class="pill-btn" data-toggle-po-mod="'+(feat('po')?'0':'1')+'">Mal Kabul Sekmesi: '+(feat('po')?'Açık':'Kapalı')+'</button>' +
+              (hasStock ? '<button type="button" class="pill-btn" data-toggle-po-mod="'+(feat('po')?'0':'1')+'">Mal Kabul Sekmesi: '+(feat('po')?'Açık':'Kapalı')+'</button>' : '') +
             '</div></details>' +
             '<button type="button" class="pill-btn primary" id="openAddProdBtn">+ Yeni Ürün</button>' +
           '</div>' +
@@ -5907,8 +5932,8 @@ return;
           '</div>' +
 
           '<div class="fin-grid">' +
-            '<div class="card" style="margin:0;"><div class="card-title" style="margin-bottom:8px;">Stok Tükenme Tahmini (14 Günlük Hız)</div>' + (forecasts.map(f=>'<div class="z-row"><span>'+esc(f.title)+'</span><span class="stock-pill '+(f.days<=3?'stock-out':'stock-low')+'">~'+f.days+' gün kaldı</span></div>').join('') || '<div class="empty" style="padding:12px;">Tahmin için stok adedi tanımlı ürün gereklidir.</div>') + '</div>' +
-            '<div class="card" style="margin:0;"><div class="card-title" style="margin-bottom:8px;">Ürün Performans Matrisi (Yıldız vs Zayıf)</div>' + products.filter(p=>!p.archived).slice(0,6).map(p => { const sold = sales14[p.id]||0; const tag = sold>=3 ? '<span class="stock-pill stock-ok">Yıldız</span>' : '<span class="stock-pill stock-low">Zayıf</span>'; return '<div class="z-row"><span>'+esc(p.title)+' ('+sold+' adet)</span>'+tag+'</div>'; }).join('') + '</div>' +
+            (usesStock() ? '<div class="card" style="margin:0;"><div class="card-title" style="margin-bottom:8px;">Stok Tükenme Tahmini (14 Günlük Hız)</div>' + (forecasts.map(f=>'<div class="z-row"><span>'+esc(f.title)+'</span><span class="stock-pill '+(f.days<=3?'stock-out':'stock-low')+'">~'+f.days+' gün kaldı</span></div>').join('') || '<div class="empty" style="padding:12px;">Tahmin için stok adedi tanımlı ürün gereklidir.</div>') + '</div>' : '') +
+            '<div class="card" style="margin:0;'+(usesStock()?'':'grid-column:1/-1;')+'"><div class="card-title" style="margin-bottom:8px;">Ürün Performans Matrisi (Yıldız vs Zayıf)</div>' + products.filter(p=>!p.archived).slice(0,6).map(p => { const sold = sales14[p.id]||0; const tag = sold>=3 ? '<span class="stock-pill stock-ok">Yıldız</span>' : '<span class="stock-pill stock-low">Zayıf</span>'; return '<div class="z-row"><span>'+esc(p.title)+' ('+sold+' adet)</span>'+tag+'</div>'; }).join('') + '</div>' +
           '</div>' +
 
           '<div class="fin-grid">' +
@@ -6467,7 +6492,7 @@ return;
             '<div class="set-sec-hd">Görsel Kimlik ve Temel Bilgiler</div>' +
             '<div class="form-2"><div class="field"><label>Logo</label><div class="upload-box"><div class="upload-prev" id="sLogoPrev">'+(state.setLogoImg?'<img src="'+esc(state.setLogoImg)+'"/>':(store.emoji||'🏪'))+'</div><div style="flex:1;"><label class="file-lbl">Logo Yükle<input type="file" accept="image/*" id="sLogoFile" /></label><input id="sLogoUrl" style="margin-top:5px;padding:6px;font-size:11px;" placeholder="Logo URL..." /></div></div></div>' +
             '<div class="field"><label>Kapak Görseli</label><div class="upload-box"><div class="upload-prev wide" id="sCoverPrev">'+(state.setCoverImg?'<img src="'+esc(state.setCoverImg)+'"/>':'🖼️')+'</div><div style="flex:1;"><label class="file-lbl">Kapak Yükle<input type="file" accept="image/*" id="sCoverFile" /></label><input id="sCoverUrl" style="margin-top:5px;padding:6px;font-size:11px;" placeholder="Kapak URL..." /></div></div></div></div>' +
-            '<div class="form-4"><div class="field"><label>İşletme Adı *</label><input id="sName" required value="'+esc(store.name)+'" /></div><div class="field"><label>İşletme Türü (Admin Atar)</label><div style="padding:9px 11px;border-radius:8px;border:1px solid var(--border);background:var(--surface);font-size:12.5px;font-weight:700;">'+esc(STORE_TYPES[getStoreType()]||getStoreType())+'</div></div><div class="field"><label>Şehir</label><select id="sCity">'+['Aşgabat','Mary','Türkmenabat','Balkanabat','Daşoguz'].map(c=>'<option'+(store.city===c?' selected':'')+'>'+c+'</option>').join('')+'</select></div><div class="field"><label>7/24 Açık</label><select id="s24h"><option value="0">Hayır</option><option value="1"'+(store.is24h?' selected':'')+'>Evet (7/24)</option></select></div></div>' +
+            '<div class="form-4"><div class="field"><label>İşletme Adı *</label><input id="sName" required value="'+esc(store.name)+'" /></div><div class="field"><label>İşletme Türü & Stok Modu (Admin Atar)</label><div style="padding:8px 11px;border-radius:8px;border:1px solid var(--border);background:var(--surface);font-size:12px;font-weight:700;display:flex;justify-content:space-between;align-items:center;gap:6px;"><span>'+esc(STORE_TYPES[getStoreType()]||getStoreType())+'</span><span class="stock-pill '+(usesStock()?'stock-ok':'stock-low')+'">'+(usesStock()?'Adetli Stok':'Mevcut / Tükendi')+'</span></div></div><div class="field"><label>Şehir</label><select id="sCity">'+['Aşgabat','Mary','Türkmenabat','Balkanabat','Daşoguz'].map(c=>'<option'+(store.city===c?' selected':'')+'>'+c+'</option>').join('')+'</select></div><div class="field"><label>7/24 Açık</label><select id="s24h"><option value="0">Hayır</option><option value="1"'+(store.is24h?' selected':'')+'>Evet (7/24)</option></select></div></div>' +
             '<div class="field"><label>Sarga Vitrin Duyuru Şeridi</label><input id="sAnn" value="'+esc(store.announcement||'')+'" placeholder="Örn: 100 m. üzeri siparişlerde ücretsiz teslimat" /></div>' +
 
             '<div class="set-sec-hd">İndirim, Hediye ve Cashback Ayarları</div>' +
@@ -8919,7 +8944,10 @@ setInterval(() => { try { ledgerSync(); v29ReviewScan(); } catch (e) {} }, 60000
       document.getElementById('prodForm').addEventListener('submit', async e => {
         e.preventDefault();
         const pid = document.getElementById('pmId').value, price = Number(document.getElementById('pmPrice').value), stVal = document.getElementById('pmStock').value;
-        const data = { title:document.getElementById('pmTitle').value.trim(), price, oldPrice:document.getElementById('pmOldPrice').value?Number(document.getElementById('pmOldPrice').value):null, costPrice:Number(document.getElementById('pmCost').value||0), stockQty:stVal===''?null:Number(stVal), inStock:stVal===''?true:Number(stVal)>0, expiryDate:document.getElementById('pmExpiry').value||'', barcode:document.getElementById('pmBarcode').value.trim(), unit:document.getElementById('pmUnit').value.trim()||'1 sany', cat:document.getElementById('pmCat').value.trim()||'Esasy', emoji:document.getElementById('pmEmoji').value.trim()||'📦', flashPrice:document.getElementById('pmFlashPrice').value?Number(document.getElementById('pmFlashPrice').value):null, flashUntil:document.getElementById('pmFlashUntil').value||null, promoRule:document.getElementById('pmPromo').value, isWeighted:document.getElementById('pmWeighted').value==='1', isSpecialPkg:document.getElementById('pmSpecial').value==='1', dietTags:document.getElementById('pmDiet').value.split(',').map(x=>x.trim()).filter(Boolean), supplierName:document.getElementById('pmSupplier').value.trim(), minStock:Number(document.getElementById('pmMinStock').value||5), aisle:document.getElementById('pmAisle').value.trim(), station:document.getElementById('pmStation').value, availFrom:document.getElementById('pmAvailFrom').value||'', availTo:document.getElementById('pmAvailTo').value||'', posFavorite:document.getElementById('pmPosFav').value==='1', wholesalePrice:Number(document.getElementById('pmWholesale').value||0), caseSize:Number(document.getElementById('pmCaseSize').value||12), caseQty:Number(document.getElementById('pmCaseQty').value||0), parLevel:Number(document.getElementById('pmParLevel').value||0), pluCode:document.getElementById('pmPlu').value.trim(), backStock:Number(document.getElementById('pmBackStock').value||0), tags:document.getElementById('pmTags').value.split(',').map(x=>x.trim()).filter(Boolean), alternates:(document.getElementById('pmAlts')?.value||'').split(',').map(x=>x.trim()).filter(Boolean), isConsignment:document.getElementById('pmConsign')?.value==='1', showOnStorefront:document.getElementById('pmShowWeb')?.value!=='0',  qtyTiers:document.getElementById('pmQtyTiers')?.value.trim()||'', altBarcodes:(document.getElementById('pmAltBarcodes')?.value||'').split(',').map(x=>x.trim()).filter(Boolean), maxQtyPerOrder:Number(document.getElementById('pmMaxQty')?.value||0), options:parseOpts(document.getElementById('pmOpts').value), imageUrl:state.modalProdImg||document.getElementById('pmImgUrl').value.trim() };
+        const hasStk = usesStock(), prevProd = pid ? state.products.find(x => x.id === pid) : null;
+        const calcStockQty = hasStk ? (stVal===''?null:Number(stVal)) : null;
+        const calcInStock = hasStk ? (stVal===''?true:Number(stVal)>0) : (prevProd ? prevProd.inStock !== false : true);
+        const data = { title:document.getElementById('pmTitle').value.trim(), price, oldPrice:document.getElementById('pmOldPrice').value?Number(document.getElementById('pmOldPrice').value):null, costPrice:Number(document.getElementById('pmCost').value||0), stockQty:calcStockQty, inStock:calcInStock, expiryDate:document.getElementById('pmExpiry').value||'', barcode:document.getElementById('pmBarcode').value.trim(), unit:document.getElementById('pmUnit').value.trim()||'1 sany', cat:document.getElementById('pmCat').value.trim()||'Esasy', emoji:document.getElementById('pmEmoji').value.trim()||'📦', flashPrice:document.getElementById('pmFlashPrice').value?Number(document.getElementById('pmFlashPrice').value):null, flashUntil:document.getElementById('pmFlashUntil').value||null, promoRule:document.getElementById('pmPromo').value, isWeighted:document.getElementById('pmWeighted').value==='1', isSpecialPkg:document.getElementById('pmSpecial').value==='1', dietTags:document.getElementById('pmDiet').value.split(',').map(x=>x.trim()).filter(Boolean), supplierName:document.getElementById('pmSupplier').value.trim(), minStock:Number(document.getElementById('pmMinStock').value||5), aisle:document.getElementById('pmAisle').value.trim(), station:document.getElementById('pmStation').value, availFrom:document.getElementById('pmAvailFrom').value||'', availTo:document.getElementById('pmAvailTo').value||'', posFavorite:document.getElementById('pmPosFav').value==='1', wholesalePrice:Number(document.getElementById('pmWholesale').value||0), caseSize:Number(document.getElementById('pmCaseSize').value||12), caseQty:Number(document.getElementById('pmCaseQty').value||0), parLevel:Number(document.getElementById('pmParLevel').value||0), pluCode:document.getElementById('pmPlu').value.trim(), backStock:Number(document.getElementById('pmBackStock').value||0), tags:document.getElementById('pmTags').value.split(',').map(x=>x.trim()).filter(Boolean), alternates:(document.getElementById('pmAlts')?.value||'').split(',').map(x=>x.trim()).filter(Boolean), isConsignment:document.getElementById('pmConsign')?.value==='1', showOnStorefront:document.getElementById('pmShowWeb')?.value!=='0',  qtyTiers:document.getElementById('pmQtyTiers')?.value.trim()||'', altBarcodes:(document.getElementById('pmAltBarcodes')?.value||'').split(',').map(x=>x.trim()).filter(Boolean), maxQtyPerOrder:Number(document.getElementById('pmMaxQty')?.value||0), options:parseOpts(document.getElementById('pmOpts').value), imageUrl:state.modalProdImg||document.getElementById('pmImgUrl').value.trim() };
         if (pid) { const i = state.products.findIndex(x=>x.id===pid); if (i>=0) {
           const oldP = Number(state.products[i].price), pReason = document.getElementById('pmPriceReason')?.value.trim() || '';
           if (oldP !== Number(data.price)) {
@@ -9133,6 +9161,17 @@ setInterval(() => { try { ledgerSync(); v29ReviewScan(); } catch (e) {} }, 60000
           render();
         }
         else if (e.target.id==='tagFilterSel'){state.prodTagFilter=e.target.value;render();}
+        else if (e.target.hasAttribute('data-tog-instock')){
+          const pid = e.target.getAttribute('data-tog-instock'), p = myProducts().find(x => x.id === pid);
+          if (p) {
+            p.inStock = e.target.checked;
+            if (!usesStock()) p.stockQty = null;
+            saveJSON(K.PRODUCTS, state.products); broadcastSync();
+            if (sb && navigator.onLine) await sb.from('products').update({ in_stock: p.inStock, stock_qty: p.stockQty }).eq('id', p.id).eq('store_id', sid());
+            toast(p.inStock ? (p.title + ' — Mevcut (Yayında)') : (p.title + ' — Tükendi olarak kapatıldı'));
+            render();
+          }
+        }
         else if (e.target.hasAttribute('data-prod-act-pin')){
           const k = e.target.getAttribute('data-prod-act-pin');
           const arr = Array.isArray(state.prodRowActs) ? [...state.prodRowActs] : ['web','edit'];
@@ -9989,6 +10028,20 @@ setInterval(() => { try { ledgerSync(); v29ReviewScan(); } catch (e) {} }, 60000
         }
         if (el('#migrateWebpCdnBtn')){await migrateLegacyBase64ImagesToWebp();return;}
         if (el('#clearProdSelBtn')){state.selectedProdIds=[];render();return;}
+        if (el('[data-bulk-instock]')){
+          const on = el('[data-bulk-instock]').getAttribute('data-bulk-instock') === '1';
+          const cnt = state.selectedProdIds.length;
+          for (const id of state.selectedProdIds) {
+            const p = myProducts().find(x => x.id === id);
+            if (p) {
+              p.inStock = on;
+              if (!usesStock()) p.stockQty = null;
+              if (sb && navigator.onLine) await sb.from('products').update({ in_stock: on, stock_qty: p.stockQty }).eq('id', p.id).eq('store_id', sid());
+            }
+          }
+          saveJSON(K.PRODUCTS, state.products); broadcastSync(); state.selectedProdIds = [];
+          toast(cnt + ' ürün ' + (on ? 'Mevcut (Yayında)' : 'Tükendi') + ' olarak güncellendi.'); render(); return;
+        }
         if (el('#applyBulkCatBtn')){
           const cat = document.getElementById('bulkCatInp')?.value.trim(); if (!cat) { toast('Yeni kategori adını giriniz.'); return; }
           pushProductUndo('Toplu kategori (' + state.selectedProdIds.length + ' ürün)');
@@ -10763,11 +10816,11 @@ setInterval(() => { try { ledgerSync(); v29ReviewScan(); } catch (e) {} }, 60000
         }
         if (el('[data-open-cancel]')){const cd=el('[data-open-cancel]').getAttribute('data-open-cancel'), ord=myOrders().find(x=>x.code===cd);document.getElementById('cancelOrderCode').value=cd;if(ord&&detectZoneIssue(ord))document.getElementById('cancelReasonSel').value='Salgy daşda';document.getElementById('cancelModal').classList.add('open');return;}
         if (el('#clearPosBtn')){state.posCart={};state.posScaleItems=[];state.posCustomItems=[];render();return;}
-        if (el('[data-pos-add]')){const id=el('[data-pos-add]').getAttribute('data-pos-add'), pr=myProducts().find(x=>x.id===id); if(!canAddProductQty(pr, state.posCart[id]||0, 1)) return; state.posCart[id]=(state.posCart[id]||0)+1;state.posLastAddedId=id;render();return;}
+        if (el('[data-pos-add]')){const id=el('[data-pos-add]').getAttribute('data-pos-add'), pr=myProducts().find(x=>x.id===id); if(pr && pr.inStock===false){toast('Bu ürün şu an tükendi olarak kapatılmış.');return;} if(!canAddProductQty(pr, state.posCart[id]||0, 1)) return; state.posCart[id]=(state.posCart[id]||0)+1;state.posLastAddedId=id;render();return;}
         if (el('[data-pos-dec]')){const id=el('[data-pos-dec]').getAttribute('data-pos-dec');state.posCart[id]=Math.max(0,(state.posCart[id]||0)-1);if(!state.posCart[id])delete state.posCart[id];render();return;}
         if (el('[data-pos-type]')){state.posOrderType=el('[data-pos-type]').getAttribute('data-pos-type');render();return;}
         if (el('[data-pos-pay]')){state.posPay=el('[data-pos-pay]').getAttribute('data-pos-pay');render();return;}
-        if (el('#openAddProdBtn')){document.getElementById('pmId').value='';document.getElementById('prodForm').reset();state.modalProdImg='';document.getElementById('prodModal').classList.add('open');return;}
+        if (el('#openAddProdBtn')){document.getElementById('pmId').value='';document.getElementById('prodForm').reset();state.modalProdImg='';applyProdModalStoreMode();document.getElementById('prodModal').classList.add('open');return;}
         if (el('#discountExpBtn')){const now=Date.now();for(const p of myProducts()){if(p.expiryDate&&(new Date(p.expiryDate).getTime()-now)<=3*86400000){p.oldPrice=p.price;p.price=Math.max(1,Math.round(p.price*0.75));if(sb&&navigator.onLine)await sb.from('products').update({old_price:p.oldPrice,price:p.price,deal:true}).eq('id',p.id);}}saveJSON(K.PRODUCTS,state.products);toast('SKT harytlary -25% arzanladyldy ✓');render();return;}
         if (el('#applyCountBtn')){requireManagerApproval('Stok sanaw tapawudyny stoga geçirmek', async ()=>{for(const pid in state.countInputs){const p=myProducts().find(x=>x.id===pid);if(p&&state.countInputs[pid]!==''){const diff=Number(state.countInputs[pid])-(p.stockQty||0);if(diff!==0){p.stockQty=Number(state.countInputs[pid]);await logStock(p,diff,'Sayym düzediş',0);if(sb&&navigator.onLine)await sb.from('products').update({stock_qty:p.stockQty,in_stock:p.stockQty>0}).eq('id',p.id);}}}state.countInputs={};state.countLockPos=false;saveJSON(K.PRODUCTS,state.products);toast('Sayym stoga geçirildi ✓');render();});return;}
         if (el('[data-move-up]')){const id=el('[data-move-up]').getAttribute('data-move-up'),p=myProducts().find(x=>x.id===id);if(p){p.sortOrder=(p.sortOrder||0)-1;saveJSON(K.PRODUCTS,state.products);if(sb&&navigator.onLine)await sb.from('products').update({sort_order:p.sortOrder}).eq('id',p.id);render();}return;}
@@ -10810,7 +10863,7 @@ setInterval(() => { try { ledgerSync(); v29ReviewScan(); } catch (e) {} }, 60000
           saveJSON(K.PRODUCTS, state.products); toast('Tüm fiyatlar %' + pct + ' güncellendi.'); render(); return;
         }
         if (el('[data-bulk]')){if(curPerms().blockPriceEdit){toast('🔒 Bu rolda baha üýtgetmek petikli!');return;}const pct=Number(el('[data-bulk]').getAttribute('data-bulk'));if(!uiConfirm('Ähli bahalary '+pct+'% üýtgetmek isleýärsiňizmi?'))return; pushProductUndo('Köpçülikleýin '+pct+'% baha üýtgeşme');for(const p of myProducts()){const np=Math.max(1,Math.round(p.price*(1+pct/100)));recordPriceChange(p,p.price,np,p.costPrice,p.costPrice,'Köpçülikleýin '+pct+'%');p.price=np;if(sb&&navigator.onLine)await sb.from('products').update({price:p.price}).eq('id',p.id);}saveJSON(K.PRODUCTS,state.products);toast('Ähli bahalar täzelendi ✓');render();return;}
-        if (el('[data-edit]')){const p=myProducts().find(x=>x.id===el('[data-edit]').getAttribute('data-edit'));if(!p)return;state.modalProdImg=p.imageUrl||'';document.getElementById('pmId').value=p.id;document.getElementById('pmTitle').value=p.title;document.getElementById('pmPrice').value=p.price;document.getElementById('pmOldPrice').value=p.oldPrice||'';document.getElementById('pmCost').value=p.costPrice||'';document.getElementById('pmStock').value=p.stockQty!==null&&p.stockQty!==undefined?p.stockQty:'';document.getElementById('pmExpiry').value=p.expiryDate||'';document.getElementById('pmBarcode').value=p.barcode||'';document.getElementById('pmUnit').value=p.unit||'';document.getElementById('pmCat').value=p.cat||'';document.getElementById('pmEmoji').value=p.emoji||'📦';document.getElementById('pmPromo').value=p.promoRule||'';document.getElementById('pmWeighted').value=p.isWeighted?'1':'0';document.getElementById('pmSpecial').value=p.isSpecialPkg?'1':'0';document.getElementById('pmMinStock').value=p.minStock!==undefined?p.minStock:5;document.getElementById('pmAisle').value=p.aisle||'';document.getElementById('pmStation').value=p.station||'Gyzgyn Aşhana';document.getElementById('pmAvailFrom').value=p.availFrom||'';document.getElementById('pmAvailTo').value=p.availTo||'';document.getElementById('pmPosFav').value=p.posFavorite?'1':'0';document.getElementById('pmWholesale').value=p.wholesalePrice||'';document.getElementById('pmCaseSize').value=p.caseSize||12;document.getElementById('pmCaseQty').value=p.caseQty||0;document.getElementById('pmParLevel').value=p.parLevel||'';document.getElementById('pmPlu').value=p.pluCode||'';document.getElementById('pmBackStock').value=p.backStock||0;document.getElementById('pmTags').value=(p.tags||[]).join(', ');document.getElementById('pmAlts').value=(p.alternates||[]).join(', ');document.getElementById('pmConsign').value=p.isConsignment?'1':'0';document.getElementById('pmShowWeb').value=p.showOnStorefront===false?'0':'1';if(document.getElementById('pmDealerPrice'))document.getElementById('pmDealerPrice').value=p.dealerPrice||'';if(document.getElementById('pmCorpPrice'))document.getElementById('pmCorpPrice').value=p.corpPrice||'';document.getElementById('pmQtyTiers').value=p.qtyTiers||'';document.getElementById('pmAltBarcodes').value=(p.altBarcodes||[]).join(', ');document.getElementById('pmMaxQty').value=p.maxQtyPerOrder||'';document.getElementById('pmDiet').value=(p.dietTags||[]).join(', ');document.getElementById('pmOpts').value=formatOpts(p.options);document.getElementById('prodModal').classList.add('open');return;}
+        if (el('[data-edit]')){const p=myProducts().find(x=>x.id===el('[data-edit]').getAttribute('data-edit'));if(!p)return;state.modalProdImg=p.imageUrl||'';document.getElementById('pmId').value=p.id;document.getElementById('pmTitle').value=p.title;document.getElementById('pmPrice').value=p.price;document.getElementById('pmOldPrice').value=p.oldPrice||'';document.getElementById('pmCost').value=p.costPrice||'';document.getElementById('pmStock').value=p.stockQty!==null&&p.stockQty!==undefined?p.stockQty:'';document.getElementById('pmExpiry').value=p.expiryDate||'';document.getElementById('pmBarcode').value=p.barcode||'';document.getElementById('pmUnit').value=p.unit||'';document.getElementById('pmCat').value=p.cat||'';document.getElementById('pmEmoji').value=p.emoji||'📦';document.getElementById('pmPromo').value=p.promoRule||'';document.getElementById('pmWeighted').value=p.isWeighted?'1':'0';document.getElementById('pmSpecial').value=p.isSpecialPkg?'1':'0';document.getElementById('pmMinStock').value=p.minStock!==undefined?p.minStock:5;document.getElementById('pmAisle').value=p.aisle||'';document.getElementById('pmStation').value=p.station||'Gyzgyn Aşhana';document.getElementById('pmAvailFrom').value=p.availFrom||'';document.getElementById('pmAvailTo').value=p.availTo||'';document.getElementById('pmPosFav').value=p.posFavorite?'1':'0';document.getElementById('pmWholesale').value=p.wholesalePrice||'';document.getElementById('pmCaseSize').value=p.caseSize||12;document.getElementById('pmCaseQty').value=p.caseQty||0;document.getElementById('pmParLevel').value=p.parLevel||'';document.getElementById('pmPlu').value=p.pluCode||'';document.getElementById('pmBackStock').value=p.backStock||0;document.getElementById('pmTags').value=(p.tags||[]).join(', ');document.getElementById('pmAlts').value=(p.alternates||[]).join(', ');document.getElementById('pmConsign').value=p.isConsignment?'1':'0';document.getElementById('pmShowWeb').value=p.showOnStorefront===false?'0':'1';if(document.getElementById('pmDealerPrice'))document.getElementById('pmDealerPrice').value=p.dealerPrice||'';if(document.getElementById('pmCorpPrice'))document.getElementById('pmCorpPrice').value=p.corpPrice||'';document.getElementById('pmQtyTiers').value=p.qtyTiers||'';document.getElementById('pmAltBarcodes').value=(p.altBarcodes||[]).join(', ');document.getElementById('pmMaxQty').value=p.maxQtyPerOrder||'';document.getElementById('pmDiet').value=(p.dietTags||[]).join(', ');document.getElementById('pmOpts').value=formatOpts(p.options);applyProdModalStoreMode();document.getElementById('prodModal').classList.add('open');return;}
         if (el('[data-poster]')){const p=myProducts().find(x=>x.id===el('[data-poster]').getAttribute('data-poster'));if(p)openPoster(p);return;}
         if (el('[data-bclabel]')){const p=myProducts().find(x=>x.id===el('[data-bclabel]').getAttribute('data-bclabel'));if(p)printBarcodeLabel(p);return;}
         if (el('[data-del]')){const id=el('[data-del]').getAttribute('data-del');if(uiConfirm('Pozmak isleýärsiňizmi?')){state.products=state.products.filter(x=>x.id!==id);saveJSON(K.PRODUCTS,state.products);if(sb&&navigator.onLine)await sb.from('products').delete().eq('id',id);render();}return;}
