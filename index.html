@@ -77,9 +77,11 @@
     .field textarea{resize:vertical;min-height:58px}
     .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--accent)}
     .btn-primary{width:100%;margin-top:13px;border:none;background:var(--grad);color:#fff;cursor:pointer}
-    .form-2{display:grid;grid-template-columns:1fr 1fr;gap:11px}
-    .form-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:11px}
-    .form-4{display:grid;grid-template-columns:repeat(4,1fr);gap:11px}
+    .form-2{display:grid;grid-template-columns:1fr 1fr;gap:11px;align-items:end}
+    .form-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:11px;align-items:end}
+    .form-4{display:grid;grid-template-columns:repeat(4,1fr);gap:11px;align-items:end}
+    #phoneOrderForm input,#phoneOrderForm select{height:38px;padding:0 11px}
+    #poSavedAddrBar:empty{display:none}
     .err-box{display:none;margin-top:10px;background:rgba(239,68,68,.15);border:1px solid rgba(239,68,68,.4);color:#fca5a5;padding:9px;border-radius:10px;font-size:12px;font-weight:700}
     .err-box.show{display:block}
     .search-inp{background:var(--input);border:1.5px solid var(--border);border-radius:10px;padding:8px 12px;font-size:12.5px;color:#fff;outline:none;min-width:210px}
@@ -986,7 +988,7 @@
       <div class="modal-head"><h3 style="font-size:17px;font-weight:800;">Telefon Siparişi Hızlı Kaydı</h3><button type="button" class="modal-close" data-close-modal="phoneOrderModal">✕</button></div>
       <form id="phoneOrderForm">
         <div class="form-2">
-          <div class="field"><label>Telefon Numarası * (kayıtlı adres otomatik gelir)</label><input id="poPhoneInp" required placeholder="65123456" /></div>
+          <div class="field"><label>Telefon Numarası *</label><input id="poPhoneInp" required placeholder="65123456 (kayıtlı adres gelir)" title="Kayıtlı telefon girildiğinde adres otomatik dolar" /></div>
           <div class="field"><label>Müşteri Adı Soyadı *</label><input id="poNameInp" required placeholder="Müşteri adı" /></div>
         </div>
         <div id="poSavedAddrBar" style="margin-top:6px;display:flex;gap:5px;flex-wrap:wrap;align-items:center;"></div>
@@ -1023,7 +1025,7 @@
   <div class="modal-overlay" id="addCourierModal">
     <div class="modal-card" style="max-width:450px;">
       <div class="modal-head"><h3 style="font-size:16px;font-weight:800;">Yeni Dükkan Kuryesi Ekle</h3><button type="button" class="modal-close" data-close-modal="addCourierModal">✕</button></div>
-      <p style="font-size:12px;color:var(--sub);margin-bottom:8px;">Buradan eklenen kuryeler <b>Dükkan Kuryesi</b> olarak kaydedilir ve Sarga platform kuryelerinden ayrı tutulur.</p>
+      <p style="font-size:12px;color:var(--sub);margin-bottom:8px;">Buradan eklenen kuryeler <b>Dükkan Kuryesi</b> olarak kaydedilir; <b>Admin onayından sonra</b> aktif olur ve kurye uygulamasına giriş yapabilir.</p>
       <form id="addStoreCourierForm">
         <div class="form-2">
           <div class="field"><label>Kurye Adı Soyadı *</label><input id="scNameInp" required placeholder="Örn: Aman Berdiyew" /></div>
@@ -3813,8 +3815,22 @@ return;
         return { activePrep, min: dyn, max: dyn + 10, text: dyn + '–' + (dyn + 10) + ' dk', extra: activePrep * 4 };
       }
 
+      function getCourierApprovalState(c) {
+        if (!c) return 'approved';
+        const cfgMap = (window.SARGA_BRIDGE && typeof window.SARGA_BRIDGE.getConfig === 'function')
+          ? (window.SARGA_BRIDGE.getConfig('store_courier_approvals') || {}) : {};
+        const cid = String(c.id || '');
+        if (cid && cfgMap[cid]) return cfgMap[cid];
+        const st = String(c.approvalStatus || c.approval_status || '').toLowerCase();
+        if (st === 'pending' || st === 'rejected' || st === 'approved') return st;
+        if (c.active === false && /onay|bekl/i.test(String(c.note || ''))) return 'pending';
+        return 'approved';
+      }
+      function isCourierApproved(c) {
+        return getCourierApprovalState(c) === 'approved';
+      }
       function isCourierOnShift(c) {
-        return !!c && getCourierDutyStatus(c) === 'on_duty';
+        return !!c && isCourierApproved(c) && getCourierDutyStatus(c) === 'on_duty';
       }
 
       function getCustAddrs(phone) {
@@ -5303,6 +5319,7 @@ return;
               ...lc, ...c,
               storeId: c.store_id || lc.storeId || '',
               courierScope: c.courier_scope || lc.courierScope || (c.store_id === id ? 'store' : 'sarga'),
+              approvalStatus: c.approval_status || lc.approvalStatus || (c.active === false && /onay|bekl/i.test(String(c.note||'')) ? 'pending' : 'approved'),
               dutyStatus: c.duty_status || lc.dutyStatus || (c.active === false ? 'off_duty' : 'on_duty'),
               schedule: (c.schedule && Object.keys(c.schedule).length) ? c.schedule : (lc.schedule || { enabled:false, from:'09:00', to:'22:00', days:['mon','tue','wed','thu','fri','sat','sun'] }),
               maxPackages: Number(c.max_packages || lc.maxPackages || 3),
@@ -5422,7 +5439,7 @@ return;
         if (sb && navigator.onLine) { const rOrd = await sb.from('orders').update(upd).eq('code', code).eq('store_id', sid()); if (rOrd && rOrd.error) await sb.from('orders').update({ status:newStatus }).eq('code', code).eq('store_id', sid()); }
         if (newStatus === 'preparing' && o.orderType !== 'takeaway' && !o.tableNo) {
           const stMode = currentStore()?.courierMode || 'store';
-          const activeOwnCouriers = myStoreCouriers().filter(c => getCourierDutyStatus(c) === 'on_duty');
+          const activeOwnCouriers = myStoreCouriers().filter(c => isCourierApproved(c) && getCourierDutyStatus(c) === 'on_duty');
           const useStorePool = stMode === 'store' || (stMode === 'auto' && activeOwnCouriers.length > 0);
           o.courierScope = useStorePool ? 'store' : 'sarga';
           if (useStorePool && currentStore()?.autoCourierAssign && !o.courierName) {
@@ -5607,8 +5624,9 @@ return;
           const todayMs = todayStart.getTime();
           const tickSvg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
           const unassigned = orders.filter(o => o.orderType !== 'takeaway' && !o.tableNo && ['new','accepted','preparing','onway'].includes(o.status) && !o.courierName);
-          const readyCouriers = storeCouriers.filter(c => getCourierDutyStatus(c) === 'on_duty');
-          const cOpts = (readyCouriers.length ? readyCouriers : storeCouriers).map(c => {
+          const approvedCouriers = storeCouriers.filter(c => isCourierApproved(c));
+          const readyCouriers = approvedCouriers.filter(c => getCourierDutyStatus(c) === 'on_duty');
+          const cOpts = (readyCouriers.length ? readyCouriers : approvedCouriers).map(c => {
             const st = getCourierDutyStatus(c), ot = isCourierInOvertime(c);
             const tag = st === 'on_duty' ? (ot ? ' (Fazla Mesai)' : '') : (' (' + COURIER_DUTY_META[st].label + ')');
             return '<option value="'+esc(c.name)+'">'+esc(c.name)+tag+'</option>';
@@ -5627,9 +5645,9 @@ return;
           const unassignedCard = unassigned.length
             ? '<div class="card"><div class="card-head"><div class="card-title">Kurye Bekleyen Adresler (' + unassigned.length + ')</div><span class="k-s">Aynı kuryeye birden fazla sipariş atayabilirsiniz</span></div>' +
                 unassigned.map(o => '<div class="z-row" style="gap:8px;flex-wrap:wrap;"><div style="min-width:0;flex:1;"><b>' + esc(o.code) + '</b> • ' + esc(o.customerName) + ' • <b>' + fmt(o.total) + '</b><div style="font-size:12px;color:var(--ink2);">' + esc(o.address) + '</div></div>' +
-                  (storeCouriers.length
+                  (approvedCouriers.length
                     ? '<div style="display:flex;gap:5px;align-items:center;"><select data-pick-cour="'+esc(o.code)+'" class="search-inp" style="min-width:155px;padding:5px 8px;font-size:12px;">' + cOpts + '</select><button type="button" class="ico-btn ok" data-assign-one-cour="'+esc(o.code)+'" style="height:31px;">Kuryeye Ver</button></div>'
-                    : '<span class="stock-pill stock-low">Önce kurye ekleyin</span>') +
+                    : '<span class="stock-pill stock-low">' + (storeCouriers.length ? 'Kurye Admin onayı bekliyor' : 'Önce kurye ekleyin') + '</span>') +
                 '</div>').join('') +
               '</div>'
             : '';
@@ -5699,11 +5717,15 @@ return;
                 }).join('');
 
                 const schedInfo = sc.enabled ? ('Mesai: ' + esc(sc.from||'09:00') + '–' + esc(sc.to||'22:00')) : 'Esnek Saat';
+                const apState = getCourierApprovalState(c);
+                const apBadge = apState === 'pending'
+                  ? '<span class="mod-pill-wait" title="Admin onayından sonra aktif olur ve kurye uygulamasına girebilir">Admin Onayı Bekliyor</span>'
+                  : (apState === 'rejected' ? '<span class="mod-pill-rej">Admin Reddetti</span>' : '<span class="mod-pill-ok">Onaylı</span>');
                 return '<div class="card">' +
                   '<div class="card-head" style="margin-bottom:10px;gap:10px;">' +
                     '<div style="min-width:0;flex:1;">' +
                       '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">' +
-                        '<strong style="font-size:15px;">' + esc(c.name) + '</strong>' +
+                        '<strong style="font-size:15px;">' + esc(c.name) + '</strong>' + apBadge +
                         (inOtNow ? '<span class="cour-ot-pill">Fazla Mesaide • ' + fmtDurMin(duty.overtimeMin) + '</span>' : '') +
                         '<span class="stock-pill stock-ok">Mesai İçi: ' + normalDelivs.length + '</span>' +
                         ((otDelivs.length > 0 || inOtNow || duty.overtimeMin > 0) ? '<span class="cour-ot-pill">Fazla Mesai: ' + otDelivs.length + ' teslimat' + (duty.overtimeMin > 0 ? ' • ' + fmtDurMin(duty.overtimeMin) : '') + '</span>' : '') +
@@ -5715,9 +5737,11 @@ return;
                       '</div>' +
                     '</div>' +
                     '<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;flex-shrink:0;">' +
-                      '<select class="cour-duty-sel '+selCls+'" data-cour-duty="'+esc(c.id)+'" title="Kurye durumunu değiştir">' +
-                        Object.entries(COURIER_DUTY_META).map(([k, m]) => '<option value="'+k+'"'+(dSt===k?' selected':'')+'>'+m.label+'</option>').join('') +
-                      '</select>' +
+                      (apState === 'approved'
+                        ? '<select class="cour-duty-sel '+selCls+'" data-cour-duty="'+esc(c.id)+'" title="Kurye durumunu değiştir">' +
+                            Object.entries(COURIER_DUTY_META).map(([k, m]) => '<option value="'+k+'"'+(dSt===k?' selected':'')+'>'+m.label+'</option>').join('') +
+                          '</select>'
+                        : '') +
                       '<button type="button" class="ico-btn edit" data-edit-store-cour="'+esc(c.id)+'" style="height:30px;">Düzenle</button>' +
                       '<button type="button" class="ico-btn del" data-del-store-cour="'+esc(c.id)+'" style="height:30px;">Sil</button>' +
                     '</div>' +
@@ -9034,13 +9058,14 @@ setInterval(() => { try { ledgerSync(); scanPendingReviews(); } catch (e) {} }, 
           phone: document.getElementById('scPhoneInp').value.trim(),
           vehicle: document.getElementById('scVehSel').value,
           plate: document.getElementById('scPlateInp').value.trim(),
-          note: document.getElementById('scNoteInp').value.trim(),
-          dutyStatus: 'on_duty',
+          note: document.getElementById('scNoteInp').value.trim() || 'Admin onayı bekliyor',
+          approvalStatus: 'pending',
+          dutyStatus: 'off_duty',
           loginPin: autoPin,
           maxPackages: 3,
           schedule: { enabled:false, from:'09:00', to:'22:00', days:['mon','tue','wed','thu','fri','sat','sun'] },
-          status: 'active',
-          active: true,
+          status: 'pending',
+          active: false,
           _localPending: true,
           lat: cityDef[0],
           lng: cityDef[1]
@@ -9048,18 +9073,18 @@ setInterval(() => { try { ledgerSync(); scanPendingReviews(); } catch (e) {} }, 
         state.couriers.unshift(c); saveJSON(K.COURIERS, state.couriers);
         let synced = false;
         if (sb && navigator.onLine) {
-          const fullRow = { id:c.id, store_id:sid(), courier_scope:'store', name:c.name, phone:c.phone, vehicle:c.vehicle, plate:c.plate, note:c.note, active:true, duty_status:'on_duty', login_pin:autoPin, max_packages:3, schedule:c.schedule };
+          const fullRow = { id:c.id, store_id:sid(), courier_scope:'store', name:c.name, phone:c.phone, vehicle:c.vehicle, plate:c.plate, note:c.note, active:false, approval_status:'pending', duty_status:'off_duty', login_pin:autoPin, max_packages:3, schedule:c.schedule };
           const r1 = await sb.from('couriers').upsert([fullRow]);
           if (!r1 || !r1.error) { synced = true; }
           else {
-            const r2 = await sb.from('couriers').upsert([{ id:c.id, store_id:sid(), courier_scope:'store', name:c.name, phone:c.phone, vehicle:c.vehicle, active:true }]);
+            const r2 = await sb.from('couriers').upsert([{ id:c.id, store_id:sid(), courier_scope:'store', name:c.name, phone:c.phone, vehicle:c.vehicle, note:'Admin onayı bekliyor', active:false }]);
             if (!r2 || !r2.error) synced = true;
             else toast('Supabase kurye hatası: ' + r2.error.message + ' (SQL sorgusunu çalıştırınız)');
           }
           if (synced) { delete c._localPending; saveJSON(K.COURIERS, state.couriers); }
         }
         document.getElementById('addCourierModal').classList.remove('open');
-        toast('Dükkan kuryesi eklendi: ' + c.name + ' • Kurye Giriş PIN: ' + autoPin); render();
+        toast('Kurye Admin onayına gönderildi: ' + c.name + ' • Onay sonrası PIN: ' + autoPin); render();
       });
       document.getElementById('phoneOrderForm').addEventListener('submit', async e => {
         e.preventDefault();
@@ -11496,6 +11521,10 @@ function getCourierTodayDutyStats(c) {
 async function setCourierDutyStatus(cid, newStatus) {
   const c = state.couriers.find(x => String(x.id) === String(cid));
   if (!c || !COURIER_DUTY_META[newStatus]) return;
+  if (!isCourierApproved(c) && newStatus === 'on_duty') {
+    toast('Bu kurye henüz Admin onayından geçmedi.');
+    return;
+  }
   const tk = _courTodayKey(), now = Date.now();
   c.dutyLogs = c.dutyLogs || {};
   c.dutyLogs[tk] = c.dutyLogs[tk] || { intervals: [] };
@@ -12296,6 +12325,9 @@ window.addEventListener('storage', e => { if (e.key === K.PRODUCTS && state.sess
       setInterval(() => { try { gwFlush(); } catch (e) {} }, 30000);
       setInterval(() => { try { recurRun(); } catch (e) {} }, 300000);
       setTimeout(() => { try { gwTplSeed(); recurRun(); ledgerSync(); } catch (e) {} }, 4000);
+      window.addEventListener('sarga:config-updated', ev => {
+        if (ev.detail && ev.detail.key === 'store_courier_approvals') render();
+      });
 
       if (state.session) {
         const bDayKey = K.BRIEF_DAY + '_' + sid(), todayKey = new Date().toISOString().slice(0, 10);
