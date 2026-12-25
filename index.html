@@ -5787,6 +5787,15 @@ return;
                   '</div>'
                 : '') +
               (cMode === 'store' && !storeCouriers.length ? '<div style="margin-top:9px;font-size:11.5px;color:#b45309;font-weight:600;">Kendi kuryeniz seçili ancak henüz kurye eklemediniz. Sağ üstten kurye ekleyebilir veya <b>Değiştir</b> tuşundan şimdilik Sarga Kurye\'yi seçebilirsiniz.</div>' : '') +
+              (cMode !== 'sarga'
+                ? '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px solid var(--border);font-size:12px;">' +
+                    '<span style="color:var(--sub);font-weight:700;">Özel Kuryeler İçin Kasa / Yönetici SMS Numarası:</span>' +
+                    '<div style="display:flex;gap:6px;align-items:center;">' +
+                      '<input id="storeCourMgrPhoneInp" class="search-inp" style="min-width:170px;padding:5px 9px;font-size:12px;" placeholder="+993 65..." value="' + esc((st.courierPayCfg && st.courierPayCfg.managerPhone) || st.phone || '') + '" />' +
+                      '<button type="button" class="ico-btn ok" id="saveStoreCourMgrPhoneBtn" style="height:30px;">Kaydet</button>' +
+                    '</div>' +
+                  '</div>'
+                : '') +
             '</div>' +
             unassignedCard + courierCards;
         }
@@ -10927,6 +10936,13 @@ setInterval(() => { try { ledgerSync(); scanPendingReviews(); } catch (e) {} }, 
         }
         if (el('[data-edit-store-cour]')){ openEditCourierModal(el('[data-edit-store-cour]').getAttribute('data-edit-store-cour')); return; }
         if (el('[data-quick-off-cour]')){ await setCourierDutyStatus(el('[data-quick-off-cour]').getAttribute('data-quick-off-cour'), 'off_duty'); return; }
+        if (el('#saveStoreCourMgrPhoneBtn')){
+          const ph = (document.getElementById('storeCourMgrPhoneInp')?.value || '').trim();
+          const nextCfg = { ...(currentStore()?.courierPayCfg || {}), managerPhone: ph };
+          await saveStoreFields({ courierPayCfg: nextCfg });
+          toast('Özel kurye yönetici numarası kaydedildi.');
+          render(); return;
+        }
         if (el('[data-toggle-cmode]')){
           state.cmodeOpen = !state.cmodeOpen;
           render(); return;
