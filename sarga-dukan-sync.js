@@ -431,6 +431,103 @@
     }
   }
 
+/* -------------------------------------------------------------------------
+   * 6.5. ADMIN <-> DÜKKAN CANLI SOHBET (live_chats Çift Yönlü Senkron)
+   * ------------------------------------------------------------------------- */
+  function renderLiveChatWidget() {
+    const ctx = getCtx();
+    if (!ctx || !ctx.state.session) return;
+    const chatCfg = getCfg('chat_cfg', { store: true, courier: true, customer: false }) || {};
+    if (chatCfg.store === false) {
+      const oldBtn = document.getElementById('sargaLiveChatFab');
+      const oldBox = document.getElementById('sargaLiveChatBox');
+      if (oldBtn) oldBtn.remove();
+      if (oldBox) oldBox.remove();
+      return;
+    }
+
+    const id = ctx.sid();
+    const chats = Array.isArray(getCfg('live_chats', [])) ? getCfg('live_chats', []) : [];
+    const myChat = chats.find(c => c && (c.storeId === id || c.targetId === id) && c.role === 'store');
+    const msgs = (myChat && Array.isArray(myChat.msgs)) ? myChat.msgs : [];
+    const lastAdminMsg = [...msgs].reverse().find(m => m.from === 'me');
+    const seenTs = Number(localStorage.getItem('sm_chat_seen_' + id) || 0);
+    const hasUnread = !!(lastAdminMsg && Number(lastAdminMsg.ts || 0) > seenTs);
+
+    let fab = document.getElementById('sargaLiveChatFab');
+    if (!fab) {
+      fab = document.createElement('button');
+      fab.id = 'sargaLiveChatFab';
+      fab.type = 'button';
+      fab.style.cssText = 'position:fixed;right:20px;bottom:20px;z-index:130;height:42px;padding:0 15px;border-radius:999px;border:none;background:var(--grad);color:#fff;font-size:12.5px;font-weight:800;cursor:pointer;box-shadow:0 10px 26px rgba(15,118,110,.32);display:inline-flex;align-items:center;gap:7px;';
+      document.body.appendChild(fab);
+      fab.addEventListener('click', () => {
+        const box = document.getElementById('sargaLiveChatBox');
+        if (!box) return;
+        const open = box.style.display !== 'flex';
+        box.style.display = open ? 'flex' : 'none';
+        if (open) {
+          localStorage.setItem('sm_chat_seen_' + id, String(Date.now()));
+          renderLiveChatWidget();
+        }
+      });
+    }
+    fab.innerHTML = '<span>Merkez Sohbet</span>' + (hasUnread ? '<span style="background:#ef4444;color:#fff;border-radius:999px;padding:1px 6px;font-size:10px;">Yeni</span>' : '');
+
+    let box = document.getElementById('sargaLiveChatBox');
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'sargaLiveChatBox';
+      box.style.cssText = 'position:fixed;right:20px;bottom:70px;z-index:131;width:330px;max-width:calc(100vw - 28px);height:410px;background:var(--card,#fff);border:1px solid var(--border-hi);border-radius:16px;box-shadow:0 18px 44px rgba(15,23,42,.24);display:none;flex-direction:column;overflow:hidden;';
+      document.body.appendChild(box);
+    }
+
+    const bodyHtml = msgs.length
+      ? msgs.map(m => {
+          const isStore = m.from === 'them';
+          return '<div style="align-self:' + (isStore ? 'flex-end' : 'flex-start') + ';max-width:84%;padding:8px 11px;border-radius:11px;font-size:12.5px;line-height:1.45;background:' + (isStore ? 'var(--accent,#059669);color:#fff' : 'var(--surface,#f1f5f9);color:var(--ink,#0f172a)') + ';">' +
+            ctx.esc(m.text) +
+            '<div style="font-size:9.5px;opacity:.72;margin-top:3px;">' + (m.ts ? new Date(m.ts).toLocaleTimeString('tr-TR', { hour:'2-digit', minute:'2-digit' }) : '') + '</div>' +
+          '</div>';
+        }).join('')
+      : '<div style="text-align:center;color:var(--sub);font-size:12px;margin:auto;">Sarga Merkez ile canlı sohbet başlatmak için aşağıdan yazabilirsiniz.</div>';
+
+    box.innerHTML =
+      '<div style="padding:11px 13px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;background:var(--surface);">' +
+        '<div><b style="font-size:13px;">Sarga Merkez Canlı Sohbet</b><div style="font-size:11px;color:var(--sub);">Anlık destek ve çözüm hattı</div></div>' +
+        '<button type="button" id="sargaChatCloseBtn" class="modal-close" style="width:26px;height:26px;font-size:11px;">✕</button>' +
+      '</div>' +
+      '<div id="sargaChatMsgs" style="flex:1;overflow-y:auto;padding:11px;display:flex;flex-direction:column;gap:7px;">' + bodyHtml + '</div>' +
+      '<form id="sargaChatForm" style="padding:9px;border-top:1px solid var(--border);display:flex;gap:6px;background:var(--card);">' +
+        '<input id="sargaChatInp" class="search-inp" style="flex:1;min-width:0;height:34px;" placeholder="Mesajınızı yazın..." autocomplete="off" />' +
+        '<button type="submit" class="pill-btn primary" style="height:34px;">Gönder</button>' +
+      '</form>';
+
+    const msgBox = document.getElementById('sargaChatMsgs');
+    if (msgBox) msgBox.scrollTop = msgBox.scrollHeight;
+
+    document.getElementById('sargaChatCloseBtn')?.addEventListener('click', () => { box.style.display = 'none'; });
+    document.getElementById('sargaChatForm')?.addEventListener('submit', async ev => {
+      ev.preventDefault();
+      const inp = document.getElementById('sargaChatInp');
+      const txt = (inp?.value || '').trim();
+      if (!txt) return;
+      const list = Array.isArray(getCfg('live_chats', [])) ? [...getCfg('live_chats', [])] : [];
+      let rec = list.find(c => c && (c.storeId === id || c.targetId === id) && c.role === 'store');
+      const storeName = (ctx.currentStore() && ctx.currentStore().name) || id;
+      if (!rec) {
+        rec = { id: 'ch_' + Date.now(), who: storeName + ' (Dükkan)', role: 'store', storeId: id, targetId: id, unread: 0, msgs: [] };
+        list.unshift(rec);
+      }
+      rec.msgs = Array.isArray(rec.msgs) ? rec.msgs : [];
+      rec.msgs.push({ from: 'them', text: txt, ts: Date.now() });
+      rec.unread = Number(rec.unread || 0) + 1;
+      localStorage.setItem('sm_chat_seen_' + id, String(Date.now()));
+      if (inp) inp.value = '';
+      await publishCfg('live_chats', list);
+      renderLiveChatWidget();
+    });
+  }
   /* -------------------------------------------------------------------------
    * 7. DIŞARIYA AÇILAN YARDIMCILAR + YAŞAM DÖNGÜSÜ
    * ------------------------------------------------------------------------- */
@@ -447,6 +544,7 @@
       enhanceCouponDrawer();
       enhanceCouponsTab();
       enhanceCancelModal();
+      renderLiveChatWidget();
     },
     onCouponCreated(c, reqSargaPct) {
       const ctx = getCtx();
