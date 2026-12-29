@@ -1892,7 +1892,7 @@
         _idbFlushTimer = setTimeout(_flushIdbQueue, 90);
       };
       const esc = s => String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-      const fmt = v => Number(v || 0).toLocaleString((typeof state!=='undefined'&&state.lang==='ru')?'ru-RU':'tr-TR', { maximumFractionDigits: 2 }) + ' ' + CONFIG.currency;
+      const fmt = v => window.SARGA_DUKAN_I18N ? window.SARGA_DUKAN_I18N.formatMoney(v, typeof state!=='undefined'?state.lang:'tr') : (Number(v || 0).toLocaleString((typeof state!=='undefined'&&state.lang==='ru')?'ru-RU':'tr-TR', { maximumFractionDigits: 2 }) + ' ' + CONFIG.currency);
 
       function smsHref(phone, text) {
         const clean = String(phone || '').replace(/[^\d+]/g, '');
@@ -5431,7 +5431,11 @@ return;
           o.deliveredAt = Date.now(); upd.delivered_at = new Date().toISOString();
           if (!o.costSnapshot) { attachOrderCostSnapshot(o); upd.custom_details = o.customDetails; upd.items = o.items; }
         }
-        if (cancelReason) { o.cancelReason = cancelReason; upd.cancel_reason = cancelReason; }
+        if (cancelReason) {
+          o.cancelReason = cancelReason;
+          upd.cancel_reason = cancelReason + ' [İptal: Dükkan]';
+          if (newStatus === 'cancelled') upd.cancelled_by = 'Dükkan';
+        }
         state.hasAlarm = false;
         if (state.urgentOrderCode === code) closeUrgentOrderCard();
         state.selectedOrders = state.selectedOrders.filter(x => x !== code);
@@ -8802,6 +8806,10 @@ setInterval(() => { try { ledgerSync(); scanPendingReviews(); } catch (e) {} }, 
       function localizeText(raw) {
         if (!raw) return raw;
         const orig = String(raw);
+        if (window.SARGA_DUKAN_I18N) {
+          const hitI18n = window.SARGA_DUKAN_I18N.t(orig, state.lang);
+          if (hitI18n !== orig) return hitI18n;
+        }
         if (state.lang === 'tk') return orig;
         const ck = state.lang + '\0' + orig;
         const hit = _locCache.get(ck);
@@ -8940,7 +8948,11 @@ setInterval(() => { try { ledgerSync(); scanPendingReviews(); } catch (e) {} }, 
             morphChildren(rootEl, scratch);
           }
           attachVirtualTables();
-          document.querySelectorAll('.modal-overlay.open, .kds-overlay.open, .urgent-overlay.open').forEach(m => enhanceUiContainer(m));
+          if (window.SARGA_DUKAN_SYNC) window.SARGA_DUKAN_SYNC.afterRender();
+          if (window.SARGA_DUKAN_I18N) {
+            window.SARGA_DUKAN_I18N.tree(rootEl, state.lang, localizeText);
+            document.querySelectorAll('.modal-overlay, .kds-overlay, .urgent-overlay, #netBanner').forEach(m => window.SARGA_DUKAN_I18N.tree(m, state.lang, localizeText));
+          }
         } catch (err) {
           reportRuntimeError('render', err);
           console.error('Render error:', err);
@@ -12026,13 +12038,17 @@ document.getElementById('couponDrawerForm')?.addEventListener('submit', async e 
     allowedCat: document.getElementById('cdCpCat')?.value || 'Tümü',
     allowedDays, usedCount: 0, rewardType: 'percent', active: true
   };
+  const reqSargaPct = Number(document.getElementById('cdSargaShareInp')?.value || 0);
+  const splitInfo = window.SARGA_DUKAN_SYNC ? window.SARGA_DUKAN_SYNC.onCouponCreated(c, reqSargaPct) : { sargaSharePct:0, storeSharePct:100, approvalStatus:'approved', active:true };
+  Object.assign(c, splitInfo);
   state.coupons.unshift(c); saveJSON(K.COUPONS, state.coupons);
   if (sb && navigator.onLine) {
-    const rC = await sb.from('coupons').insert([{ store_id:sid(), code:c.code, percent:c.percent, min_order:c.minOrder, expires_at:c.expiresAt||null, allowed_cat:c.allowedCat, allowed_days:allowedDays, max_uses:c.maxUses, active:true }]);
-    if (rC && rC.error) await sb.from('coupons').insert([{ store_id:sid(), code:c.code, percent:c.percent, min_order:c.minOrder, expires_at:c.expiresAt||null, max_uses:c.maxUses, active:true }]);
+    const fullCp = { store_id:sid(), code:c.code, percent:c.percent, min_order:c.minOrder, expires_at:c.expiresAt||null, allowed_cat:c.allowedCat, allowed_days:allowedDays, max_uses:c.maxUses, active:c.active, sarga_share_pct:c.sargaSharePct, store_share_pct:c.storeSharePct, approval_status:c.approvalStatus, created_by:'store' };
+    const rC = await sb.from('coupons').insert([fullCp]);
+    if (rC && rC.error) await sb.from('coupons').insert([{ store_id:sid(), code:c.code, percent:c.percent, min_order:c.minOrder, expires_at:c.expiresAt||null, max_uses:c.maxUses, active:c.active }]);
   }
   document.getElementById('couponDrawer').classList.remove('open');
-  toast('Kupon oluşturuldu: ' + c.code); render();
+  toast(c.approvalStatus === 'pending_admin' ? ('Kupon Admin onayına gönderildi: ' + c.code) : ('Kupon oluşturuldu: ' + c.code)); render();
 });
 
 document.getElementById('fdProd')?.addEventListener('change', updateFlashPreview);
@@ -12320,6 +12336,7 @@ window.addEventListener('storage', e => { if (e.key === K.PRODUCTS && state.sess
       releaseExpiredHolds(true);
       checkSlaEscalations(); syncHolidayStoreSchedule(true);
       setInterval(()=>{ runScheduledPromos(true); releaseExpiredHolds(true); checkSlaEscalations(); syncHolidayStoreSchedule(true); }, 60000);
+      window.__DUKAN = { sb, state, K, sid, currentStore, myCoupons, getActivePlatCamps, saveStoreFields, saveJSON, esc, fmt, toast, render };
       render();
       if (state.session) { registerSession(); syncSupabase(); startRealtime(); syncOfflineQueue(); }
       // 1-second Break Mode live countdown & automatic store reopen
@@ -12355,6 +12372,8 @@ window.addEventListener('storage', e => { if (e.key === K.PRODUCTS && state.sess
       }
     })();
   </script>
+<script src="./sarga-dukan-i18n.js"></script>
+<script src="./sarga-dukan-sync.js"></script>
 <script src="./sarga-bridge.js"></script>
 </body>
 </html>
