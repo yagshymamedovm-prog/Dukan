@@ -891,15 +891,15 @@
     th{font-size:10.5px;font-weight:700;letter-spacing:.05em;padding:11px 14px;background:var(--surface)}
     td{padding:11px 14px;font-size:13px}
     .pill-btn{border-radius:9px;height:34px;padding:0 12px;font-size:12px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:6px;line-height:1;transition:background .14s,border-color .14s,color .14s,box-shadow .14s,transform .1s}
-    .pill-btn.primary{height:36px;padding:0 15px;border-radius:10px;font-size:12.5px;font-weight:700;background:#059669!important;color:#fff!important;border-color:#059669!important;box-shadow:0 2px 8px rgba(5,150,105,.24)!important}
-    .pill-btn.primary:hover{background:#047857!important;border-color:#047857!important;filter:none}
+    .pill-btn.primary{height:36px;padding:0 15px;border-radius:10px;font-size:12.5px;font-weight:700;background:#4f46e5!important;color:#fff!important;border-color:#4f46e5!important;box-shadow:0 2px 8px rgba(79,70,229,.24)!important}
+    .pill-btn.primary:hover{background:#4338ca!important;border-color:#4338ca!important;filter:none}
     .pill-btn.open{background:#ecfdf5!important;color:#047857!important;border-color:#a7f3d0!important;font-weight:650}
     .pill-btn.closed{background:#fef2f2!important;color:#b91c1c!important;border-color:#fecaca!important;font-weight:650}
     .pill-btn.busy{background:#fffbeb!important;color:#b45309!important;border-color:#fde68a!important;font-weight:650}
-    .btn-primary{border-radius:10px;height:40px;font-size:13px;font-weight:700;background:#059669;box-shadow:0 2px 8px rgba(5,150,105,.22)}
-    .btn-primary:hover{background:#047857;filter:none}
-    .oc-actions .act-btn.next{background:#059669;height:36px;border-radius:9.5px;font-size:12.5px;font-weight:700;box-shadow:0 2px 6px rgba(5,150,105,.22)}
-    .oc-actions .act-btn.next:hover{background:#047857}
+    .btn-primary{border-radius:10px;height:40px;font-size:13px;font-weight:700;background:#4f46e5;box-shadow:0 2px 8px rgba(79,70,229,.22)}
+    .btn-primary:hover{background:#4338ca;filter:none}
+    .oc-actions .act-btn.next{background:#4f46e5;height:36px;border-radius:9.5px;font-size:12.5px;font-weight:700;box-shadow:0 2px 6px rgba(79,70,229,.22)}
+    .oc-actions .act-btn.next:hover{background:#4338ca}
     .oc-actions .act-btn.soft{height:36px;border-radius:9.5px;padding:0 12px;font-size:12px;font-weight:600;border:1px solid var(--border)}
     .ux-subnav{margin-bottom:12px;min-height:36px}
     .ux-subnav .seg-group{min-height:36px;padding:3px;border-radius:10px;display:inline-flex;align-items:center;gap:2px}
@@ -909,14 +909,20 @@
     .ux-filterbar{padding:8px 10px;border-radius:12px;gap:8px;box-shadow:0 1px 2px rgba(15,23,42,.03)}
     .ux-filterbar .search-inp{height:34px;padding:0 11px;border-radius:9px;font-size:12.5px}
     .ux-filterbar .ico-btn{height:34px!important;padding:0 13px;border-radius:9px;font-size:12px;font-weight:650}
-    body.theme-light .ux-filterbar .ico-btn.edit{background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe}
-    body.theme-light .ux-filterbar .ico-btn.edit:hover{background:#dbeafe;border-color:#93c5fd}
+    body.theme-light .ux-filterbar .ico-btn.edit{background:#eef2ff;color:#4338ca;border:1px solid #c7d2fe}
+    body.theme-light .ux-filterbar .ico-btn.edit:hover{background:#e0e7ff;border-color:#a5b4fc}
     .ui-dd-panel .pill-btn{height:auto;min-height:32px;padding:7px 10px;justify-content:flex-start}
     .tb-actions .pill-btn,.tb-menu-btn,.tb-status,.tb-ico-btn,.tb-search{height:34px;border-radius:9px}
-    body.theme-light{--bg:#f4f6f9;--soft:#edf1f7;--border:rgba(15,23,42,.09);--border-hi:rgba(15,23,42,.18)}
+    body.theme-light{--bg:#f4f6f9;--soft:#edf1f7;--border:rgba(15,23,42,.09);--border-hi:rgba(15,23,42,.18);--accent:#4f46e5;--accent-2:#6366f1;--grad:linear-gradient(135deg,#4f46e5 0%,#4338ca 100%)}
+    body.theme-dark{--accent:#818cf8;--accent-2:#6366f1;--grad:linear-gradient(135deg,#4f46e5 0%,#6366f1 100%)}
+    body.theme-light .nav-item.active{background:linear-gradient(90deg,rgba(79,70,229,.12),rgba(79,70,229,.03))!important;border-color:rgba(79,70,229,.22)!important;color:#4338ca!important}
+    body.theme-dark .nav-item.active{background:linear-gradient(90deg,rgba(129,140,248,.18),rgba(129,140,248,.05))!important;border-color:rgba(129,140,248,.28)!important;color:#a5b4fc!important}
+    body.theme-light .order-card.is-new{border-left-color:#4f46e5;border-color:rgba(79,70,229,.32)}
     body.theme-light .kb-col{background:#eef2f6;border-color:rgba(15,23,42,.07)}
     .field input,.field select,.field textarea,.search-inp{border-radius:9px;padding:8px 11px;font-size:13px;font-weight:500;border:1px solid var(--border-hi)}
-    .field input:focus,.field select:focus,.field textarea:focus,.search-inp:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(5,150,105,.13)}
+    .field input:focus,.field select:focus,.field textarea:focus,.search-inp:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(79,70,229,.14)}
+    *{scrollbar-color:#6366f1 var(--surface)}
+    ::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#6366f1,#4f46e5)}
     .modal-overlay{background:rgba(15,23,42,.48);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
     .modal-card{border-radius:20px;padding:24px;border:1px solid var(--border-hi);box-shadow:0 24px 60px rgba(15,23,42,.2)}
     .ui-dd-panel{border-radius:14px;border:1px solid var(--border-hi);box-shadow:0 16px 40px rgba(15,23,42,.16)}
@@ -2615,24 +2621,28 @@ return;
         }
         return await new Promise(res => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.readAsDataURL(blob); });
       }
-      async function compressDataUrlOrImageToWebp(img, maxW) {
+      async function compressDataUrlOrImageToWebp(img, maxW, quality) {
         let w = img.width, h = img.height;
-        const lim = maxW || 800;
+        const lim = maxW || 1280;
+        const q = quality || 0.90;
         if (w > lim) { h = Math.round(h * (lim / w)); w = lim; }
         const c = document.createElement('canvas'); c.width = w; c.height = h;
-        c.getContext('2d').drawImage(img, 0, 0, w, h);
+        const ctx = c.getContext('2d');
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(img, 0, 0, w, h);
         const blob = await new Promise(res => {
-          c.toBlob(b => { if (b) return res(b); c.toBlob(b2 => res(b2), 'image/jpeg', 0.78); }, 'image/webp', 0.78);
+          c.toBlob(b => { if (b) return res(b); c.toBlob(b2 => res(b2), 'image/jpeg', q); }, 'image/webp', q);
         });
         return await uploadWebpBlobToCdnOrIdb(blob);
       }
-      async function uploadImageSmart(file, maxW) {
+      async function uploadImageSmart(file, maxW, quality) {
         return new Promise((resolve, reject) => {
           const r = new FileReader();
           r.onload = e => {
             const img = new Image();
             img.onload = async () => {
-              try { resolve(await compressDataUrlOrImageToWebp(img, maxW || 800)); } catch (err) { reject(err); }
+              try { resolve(await compressDataUrlOrImageToWebp(img, maxW || 1280, quality || 0.90)); } catch (err) { reject(err); }
             };
             img.onerror = reject; img.src = e.target.result;
           };
@@ -10026,7 +10036,7 @@ setInterval(() => { try { ledgerSync(); scanPendingReviews(); } catch (e) {} }, 
         }
       });
 
-      document.getElementById('pmImgFile').addEventListener('change', async e => { if (e.target.files[0]) { state.modalProdImg = await uploadImageSmart(e.target.files[0], 560); document.getElementById('pmImgPrev').innerHTML = '<img src="'+state.modalProdImg+'"/>'; } });
+      document.getElementById('pmImgFile').addEventListener('change', async e => { if (e.target.files[0]) { state.modalProdImg = await uploadImageSmart(e.target.files[0], 1200, 0.90); document.getElementById('pmImgPrev').innerHTML = '<img src="'+state.modalProdImg+'"/>'; } });
 
       document.getElementById('prodForm').addEventListener('submit', async e => {
         e.preventDefault();
@@ -10422,8 +10432,8 @@ setInterval(() => { try { ledgerSync(); scanPendingReviews(); } catch (e) {} }, 
           const targetId = e.target.value, br = state.stores.find(x=>x.id===targetId);
           if (br) { state.session = { ...state.session, storeId: br.id, name: br.name }; saveJSON(K.SESSION, state.session); await syncSupabase(); startRealtime(); toast('🏢 Şahamça: ' + br.name); render(); }
         }
-        else if (e.target.id==='sLogoFile'&&e.target.files[0]){state.setLogoImg=await uploadImageSmart(e.target.files[0],400);document.getElementById('sLogoPrev').innerHTML='<img src="'+state.setLogoImg+'"/>';}
-        else if (e.target.id==='sCoverFile'&&e.target.files[0]){state.setCoverImg=await uploadImageSmart(e.target.files[0],850);document.getElementById('sCoverPrev').innerHTML='<img src="'+state.setCoverImg+'"/>';}
+        else if (e.target.id==='sLogoFile'&&e.target.files[0]){state.setLogoImg=await uploadImageSmart(e.target.files[0],640,0.92);document.getElementById('sLogoPrev').innerHTML='<img src="'+state.setLogoImg+'"/>';}
+        else if (e.target.id==='sCoverFile'&&e.target.files[0]){state.setCoverImg=await uploadImageSmart(e.target.files[0],1600,0.92);document.getElementById('sCoverPrev').innerHTML='<img src="'+state.setCoverImg+'"/>';}
         else if (e.target.id==='exReceiptFile'&&e.target.files[0]){state.expReceiptImg=await uploadImageSmart(e.target.files[0],700);toast('📷 Çek suraty goşuldy ✓');}
         else if (e.target.id==='wPhotoFile'&&e.target.files[0]){state.wastePhotoImg=await uploadImageSmart(e.target.files[0],600);toast('📷 Fire suraty goşuldy ✓');}
         else if (e.target.id==='countAisleSel'){state.countAisle=e.target.value;render();}
