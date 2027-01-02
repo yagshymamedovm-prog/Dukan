@@ -5562,7 +5562,12 @@ return;
         if (sb && navigator.onLine) {
           const map = {}, keys = { isOpen:'is_open', is24h:'is_24h', city:'city', branchGroup:'branch_group', pauseUntil:'pause_until', weeklyHours:'weekly_hours', deliveryZones:'delivery_zones', timeSlots:'time_slots', slotsEnabled:'slots_enabled', eta:'eta', busyExtraMin:'busy_extra_min', autoAccept:'auto_accept', autoCourierAssign:'auto_courier_assign', courierMode:'courier_mode', loyaltyEnabled:'loyalty_enabled', loyaltyConfig:'loyalty_config', weatherMode:'weather_mode', dailyGoal:'daily_goal', monthlyGoal:'monthly_goal', freeGiftOver:'free_gift_over', freeGiftText:'free_gift_text', firstOrderDiscount:'first_order_discount', birthdayDiscount:'birthday_discount', name:'name', phone:'phone', announcement:'announcement', minOrder:'min_order', deliveryFee:'delivery_fee', freeDeliveryOver:'free_delivery_over', logoUrl:'logo_url', coverUrl:'cover_url', bakingNextAt:'baking_next_at', bagFeeEnabled:'bag_fee_enabled', bagFeePrice:'bag_fee_price', bagFeeMinTotal:'bag_fee_min_total', features:'features', rfmMode:'rfm_mode', happyHour:'happy_hour', receiptCfg:'receipt_cfg', holidayAutoToggle:'holiday_auto_toggle', slaEscalationMin:'sla_escalation_min', courierPayCfg:'courier_pay_cfg', pendingProfileChanges:'pending_profile_changes', unitCosts:'unit_costs' };
           for (const k in patch) if (keys[k]) map[keys[k]] = patch[k];
-          if (Object.keys(map).length) await sb.from('stores').update(map).eq('id', sid());
+          if (Object.keys(map).length) {
+            const updRes = await sb.from('stores').update(map).eq('id', sid());
+            if (updRes && updRes.error && map.is_open !== undefined) {
+              await sb.from('stores').update({ is_open: map.is_open }).eq('id', sid());
+            }
+          }
         }
       }
 
@@ -10770,7 +10775,7 @@ setInterval(() => { try { ledgerSync(); scanPendingReviews(); } catch (e) {} }, 
         if (el('#viewSiteBtn')){const u=(CONFIG.CLIENT_SITE_URL||localStorage.getItem(K.CLIENT_URL)||'').trim(); if(u)window.open(u,'_blank'); else toast('⚙️ Sazlamalardan müşderi saýtynyň salgysyny ýazyň'); return;}
         if (el('#openLiveChatBtn')){if(window.SARGA_PANEL_CHAT && typeof window.SARGA_PANEL_CHAT.open === 'function') window.SARGA_PANEL_CHAT.open(); else toast('Canlı sohbet hazır değil.'); return;}
         if (el('#logoutBtn')){state.session=null;localStorage.removeItem(K.SESSION);if(sb)sb.auth.signOut();if(window.SARGA_PANEL_CHAT)window.SARGA_PANEL_CHAT.refresh();render();return;}
-        if (el('#toggleOpenBtn')){const nextOpen=currentStore().isOpen===false;await saveStoreFields({isOpen:nextOpen,pauseUntil:null});render();return;}
+        if (el('#toggleOpenBtn')){const nextOpen=currentStore().isOpen===false;await saveStoreFields({isOpen:nextOpen,pauseUntil:null});toast(nextOpen?'İşletme açıldı':'İşletme kapatıldı');render();return;}
         if (el('[data-busy-set]')){const m=Number(el('[data-busy-set]').getAttribute('data-busy-set'));await saveStoreFields({busyExtraMin:m});toast(m?('Yoğunluk modu: +'+m+' dk'):'Yoğunluk: Normal');render();return;}
         if (el('[data-weather-set]')){const w=Number(el('[data-weather-set]').getAttribute('data-weather-set'));await saveStoreFields({weatherMode:w>0,weatherExtraMin:w,busyExtraMin:w>0?Math.max(Number(currentStore().busyExtraMin||0),w):0});toast(w?('Hava durumu modu: +'+w+' dk'):'Hava durumu: Normal');render();return;}
         if (el('[data-del-store-cour]')){const cid=el('[data-del-store-cour]').getAttribute('data-del-store-cour');state.couriers=state.couriers.filter(c=>String(c.id)!==String(cid));saveJSON(K.COURIERS,state.couriers);if(sb&&navigator.onLine)sb.from('couriers').delete().eq('id',cid).then(()=>{});toast('Dükkan kuryesi silindi');render();return;}
