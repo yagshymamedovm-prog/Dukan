@@ -890,9 +890,32 @@
     .table-wrap{border-radius:13px;border:1px solid var(--border);overflow-x:auto}
     th{font-size:10.5px;font-weight:700;letter-spacing:.05em;padding:11px 14px;background:var(--surface)}
     td{padding:11px 14px;font-size:13px}
-    .pill-btn{border-radius:9px;padding:7px 12px;font-size:12px;font-weight:600}
-    .btn-primary{border-radius:11px;height:42px;font-size:13px;font-weight:700;box-shadow:0 3px 10px rgba(5,150,105,.22)}
-    .field input,.field select,.field textarea,.search-inp{border-radius:10px;padding:9px 12px;font-size:13px;font-weight:500;border:1px solid var(--border-hi)}
+    .pill-btn{border-radius:9px;height:34px;padding:0 12px;font-size:12px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:6px;line-height:1;transition:background .14s,border-color .14s,color .14s,box-shadow .14s,transform .1s}
+    .pill-btn.primary{height:36px;padding:0 15px;border-radius:10px;font-size:12.5px;font-weight:700;background:#059669!important;color:#fff!important;border-color:#059669!important;box-shadow:0 2px 8px rgba(5,150,105,.24)!important}
+    .pill-btn.primary:hover{background:#047857!important;border-color:#047857!important;filter:none}
+    .pill-btn.open{background:#ecfdf5!important;color:#047857!important;border-color:#a7f3d0!important;font-weight:650}
+    .pill-btn.closed{background:#fef2f2!important;color:#b91c1c!important;border-color:#fecaca!important;font-weight:650}
+    .pill-btn.busy{background:#fffbeb!important;color:#b45309!important;border-color:#fde68a!important;font-weight:650}
+    .btn-primary{border-radius:10px;height:40px;font-size:13px;font-weight:700;background:#059669;box-shadow:0 2px 8px rgba(5,150,105,.22)}
+    .btn-primary:hover{background:#047857;filter:none}
+    .oc-actions .act-btn.next{background:#059669;height:36px;border-radius:9.5px;font-size:12.5px;font-weight:700;box-shadow:0 2px 6px rgba(5,150,105,.22)}
+    .oc-actions .act-btn.next:hover{background:#047857}
+    .oc-actions .act-btn.soft{height:36px;border-radius:9.5px;padding:0 12px;font-size:12px;font-weight:600;border:1px solid var(--border)}
+    .ux-subnav{margin-bottom:12px;min-height:36px}
+    .ux-subnav .seg-group{min-height:36px;padding:3px;border-radius:10px;display:inline-flex;align-items:center;gap:2px}
+    body.theme-light .ux-subnav .seg-group{background:#eef2f6;border:1px solid rgba(15,23,42,.07)}
+    .ux-subnav .seg-btn{height:28px;padding:0 12px;border-radius:7.5px;font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:5px}
+    .ux-subnav .seg-btn.active{font-weight:700}
+    .ux-filterbar{padding:8px 10px;border-radius:12px;gap:8px;box-shadow:0 1px 2px rgba(15,23,42,.03)}
+    .ux-filterbar .search-inp{height:34px;padding:0 11px;border-radius:9px;font-size:12.5px}
+    .ux-filterbar .ico-btn{height:34px!important;padding:0 13px;border-radius:9px;font-size:12px;font-weight:650}
+    body.theme-light .ux-filterbar .ico-btn.edit{background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe}
+    body.theme-light .ux-filterbar .ico-btn.edit:hover{background:#dbeafe;border-color:#93c5fd}
+    .ui-dd-panel .pill-btn{height:auto;min-height:32px;padding:7px 10px;justify-content:flex-start}
+    .tb-actions .pill-btn,.tb-menu-btn,.tb-status,.tb-ico-btn,.tb-search{height:34px;border-radius:9px}
+    body.theme-light{--bg:#f4f6f9;--soft:#edf1f7;--border:rgba(15,23,42,.09);--border-hi:rgba(15,23,42,.18)}
+    body.theme-light .kb-col{background:#eef2f6;border-color:rgba(15,23,42,.07)}
+    .field input,.field select,.field textarea,.search-inp{border-radius:9px;padding:8px 11px;font-size:13px;font-weight:500;border:1px solid var(--border-hi)}
     .field input:focus,.field select:focus,.field textarea:focus,.search-inp:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(5,150,105,.13)}
     .modal-overlay{background:rgba(15,23,42,.48);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
     .modal-card{border-radius:20px;padding:24px;border:1px solid var(--border-hi);box-shadow:0 24px 60px rgba(15,23,42,.2)}
@@ -4049,6 +4072,54 @@ return;
         render();
       }
 
+      // 2b. Automatic Daily Working Hours Open / Close Engine
+      function evalStoreWorkingHours(store, nowDate) {
+        if (!store || store.is24h) return { within: true, label: '7/24' };
+        const now = nowDate || new Date();
+        const curMin = now.getHours() * 60 + now.getMinutes();
+        const toMin = hm => { const p = String(hm || '').split(':'); return p.length >= 2 ? (Number(p[0]) * 60 + Number(p[1])) : NaN; };
+        const wh = (store.weeklyHours && typeof store.weeklyHours === 'object') ? store.weeklyHours : defaultWeeklyHours();
+        const dObj = WEEK_DAYS.find(x => x.jsDay === now.getDay()) || WEEK_DAYS[0];
+        const cfg = wh[dObj.k] || { open: true, from: '09:00', to: '22:00' };
+        if (cfg.open === false) return { within: false, closedDay: true, label: 'Bugün Kapalı' };
+        if (cfg.from === '00:00' && cfg.to === '00:00') return { within: true, label: '7/24' };
+        const fr = toMin(cfg.from || '09:00'), to = toMin(cfg.to || '22:00');
+        if (isNaN(fr) || isNaN(to) || fr === to) return { within: true, label: (cfg.from || '09:00') + '–' + (cfg.to || '22:00') };
+        const within = fr < to ? (curMin >= fr && curMin < to) : (curMin >= fr || curMin < to);
+        return { within, from: cfg.from || '09:00', to: cfg.to || '22:00', label: (cfg.from || '09:00') + '–' + (cfg.to || '22:00') };
+      }
+
+      async function syncWorkingHoursSchedule(silent) {
+        if (!state.session) return;
+        const st = currentStore();
+        if (!st || st.is24h) return;
+        if (formatBreakLeft(st.pauseUntil) || st.holidayAutoClosed) return;
+        const todayKey = new Date().toISOString().slice(0, 10);
+        const ev = evalStoreWorkingHours(st);
+        if (!ev.within) {
+          if (st.manualHoursOverrideDate === todayKey) return;
+          if (st.isOpen !== false) {
+            await saveStoreFields({ isOpen: false, scheduleAutoClosed: true });
+            await logAudit('Çalışma saati bitimi otomatik kapatma', ev.label);
+            if (!silent) toast('Çalışma saati sona erdi (' + ev.label + ') — İşletme otomatik kapatıldı.');
+            renderBg();
+          }
+        } else {
+          const patch = {};
+          if (st.manualHoursOverrideDate && st.manualHoursOverrideDate !== todayKey) patch.manualHoursOverrideDate = '';
+          if (st.isOpen === false && st.scheduleAutoClosed) {
+            patch.isOpen = true;
+            patch.scheduleAutoClosed = false;
+            await saveStoreFields(patch);
+            await logAudit('Çalışma saati başlangıcı otomatik açılış', ev.label);
+            if (!silent) toast('Çalışma saati başladı (' + ev.label + ') — İşletme otomatik açıldı.');
+            renderBg();
+          } else if (Object.keys(patch).length) {
+            await saveStoreFields(patch);
+          }
+        }
+      }
+
       // 2. Automatic Holiday Calendar Open / Close Engine
       async function syncHolidayStoreSchedule(silent) {
         if (!state.session) return;
@@ -5749,8 +5820,8 @@ return;
           : '';
         const filterBar = '<div class="ux-filterbar">' +
           '<div class="ux-filterbar-grp">' +
-            '<input id="ordSrvSearchInp" class="search-inp" style="min-width:190px;padding:6px 10px;" placeholder="Sipariş no, müşteri veya tel ara..." value="'+esc(state.ordSearch)+'" />' +
-            '<button type="button" class="ico-btn edit" id="srvOrdSearchBtn" style="height:32px;">Ara</button>' +
+            '<input id="ordSrvSearchInp" class="search-inp" style="min-width:255px;" placeholder="Sipariş no, müşteri veya tel ara..." value="'+esc(state.ordSearch)+'" />' +
+            '<button type="button" class="ico-btn edit" id="srvOrdSearchBtn">Ara</button>' +
             ordPagerHtml +
             (state.selectedOrders.length ? '<details class="ui-dd"><summary class="pill-btn primary">Seçili ('+state.selectedOrders.length+') ▾</summary><div class="ui-dd-panel left" style="min-width:215px;">' +
               '<div class="ui-dd-lbl">Toplu Durum Değiştir</div>' +
@@ -10741,6 +10812,7 @@ setInterval(() => { try { ledgerSync(); scanPendingReviews(); } catch (e) {} }, 
             const wh = {};
             WEEK_DAYS.forEach(d => { wh[d.k] = { open: !!g('wh_on_' + d.k)?.checked, from: g('wh_fr_' + d.k)?.value || '09:00', to: g('wh_to_' + d.k)?.value || '22:00' }; });
             patchObj.weeklyHours = wh;
+            patchObj.manualHoursOverrideDate = '';
           }
           if (g('sStoreAddress')) patchObj.address = g('sStoreAddress').value.trim();
           if (g('sMinOrder')) patchObj.minOrder = Math.max(0, Number(g('sMinOrder').value || 0));
@@ -10768,6 +10840,7 @@ setInterval(() => { try { ledgerSync(); scanPendingReviews(); } catch (e) {} }, 
           if (g('sAutoCustNotif')) patchObj.autoCustNotify = !!g('sAutoCustNotif').checked;
           if (g('sSlaEscMin')) patchObj.slaEscalationMin = Number(g('sSlaEscMin').value || 15);
           await saveStoreFields(patchObj);
+          if (patchObj.weeklyHours || patchObj.is24h !== undefined) await syncWorkingHoursSchedule(false);
           toast(hasProfReq ? 'Ayarlar kaydedildi. Profil/görsel değişikliği Admin onayına gönderildi.' : 'Ayarlar kaydedildi.');
           render();
         }
@@ -10781,7 +10854,19 @@ setInterval(() => { try { ledgerSync(); scanPendingReviews(); } catch (e) {} }, 
         if (el('#viewSiteBtn')){const u=(CONFIG.CLIENT_SITE_URL||localStorage.getItem(K.CLIENT_URL)||'').trim(); if(u)window.open(u,'_blank'); else toast('⚙️ Sazlamalardan müşderi saýtynyň salgysyny ýazyň'); return;}
         if (el('#openLiveChatBtn')){if(window.SARGA_PANEL_CHAT && typeof window.SARGA_PANEL_CHAT.open === 'function') window.SARGA_PANEL_CHAT.open(); else toast('Canlı sohbet hazır değil.'); return;}
         if (el('#logoutBtn')){state.session=null;localStorage.removeItem(K.SESSION);if(sb)sb.auth.signOut();if(window.SARGA_PANEL_CHAT)window.SARGA_PANEL_CHAT.refresh();render();return;}
-        if (el('#toggleOpenBtn')){const nextOpen=currentStore().isOpen===false;await saveStoreFields({isOpen:nextOpen,pauseUntil:null});toast(nextOpen?'İşletme açıldı':'İşletme kapatıldı');render();return;}
+        if (el('#toggleOpenBtn')){
+          const curSt = currentStore();
+          const nextOpen = curSt.isOpen === false;
+          const ev = evalStoreWorkingHours(curSt);
+          const todayKey = new Date().toISOString().slice(0, 10);
+          const patch = { isOpen: nextOpen, pauseUntil: null, scheduleAutoClosed: false };
+          if (nextOpen && !ev.within) patch.manualHoursOverrideDate = todayKey;
+          else patch.manualHoursOverrideDate = '';
+          await saveStoreFields(patch);
+          toast(nextOpen ? (!ev.within ? 'İşletme mesai dışı manuel açıldı' : 'İşletme açıldı') : 'İşletme kapatıldı');
+          render();
+          return;
+        }
         if (el('[data-busy-set]')){const m=Number(el('[data-busy-set]').getAttribute('data-busy-set'));await saveStoreFields({busyExtraMin:m});toast(m?('Yoğunluk modu: +'+m+' dk'):'Yoğunluk: Normal');render();return;}
         if (el('[data-weather-set]')){const w=Number(el('[data-weather-set]').getAttribute('data-weather-set'));await saveStoreFields({weatherMode:w>0,weatherExtraMin:w,busyExtraMin:w>0?Math.max(Number(currentStore().busyExtraMin||0),w):0});toast(w?('Hava durumu modu: +'+w+' dk'):'Hava durumu: Normal');render();return;}
         if (el('[data-del-store-cour]')){const cid=el('[data-del-store-cour]').getAttribute('data-del-store-cour');state.couriers=state.couriers.filter(c=>String(c.id)!==String(cid));saveJSON(K.COURIERS,state.couriers);if(sb&&navigator.onLine)sb.from('couriers').delete().eq('id',cid).then(()=>{});toast('Dükkan kuryesi silindi');render();return;}
@@ -12570,8 +12655,8 @@ window.addEventListener('storage', e => { if (e.key === K.PRODUCTS && state.sess
       })();
        runScheduledPromos(true);
       releaseExpiredHolds(true);
-      checkSlaEscalations(); syncHolidayStoreSchedule(true);
-      setInterval(()=>{ runScheduledPromos(true); releaseExpiredHolds(true); checkSlaEscalations(); syncHolidayStoreSchedule(true); }, 60000);
+      checkSlaEscalations(); syncHolidayStoreSchedule(true); syncWorkingHoursSchedule(true);
+      setInterval(()=>{ runScheduledPromos(true); releaseExpiredHolds(true); checkSlaEscalations(); syncHolidayStoreSchedule(true); syncWorkingHoursSchedule(false); }, 30000);
       window.__DUKAN = { sb, state, K, sid, currentStore, myCoupons, getActivePlatCamps, saveStoreFields, saveJSON, esc, fmt, toast, render };
       render();
       if (state.session) { registerSession(); syncSupabase(); startRealtime(); syncOfflineQueue(); }
