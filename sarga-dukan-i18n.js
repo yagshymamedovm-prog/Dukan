@@ -8,7 +8,9 @@
   const DICT = {};
   const PATTERNS = [];
   const ORIG_TEXT = new WeakMap();
+  const LAST_TEXT = new WeakMap();
   const ORIG_ATTR = new WeakMap();
+  const LAST_ATTR = new WeakMap();
 
   function registerDict(entries) {
     Object.keys(entries).forEach(k => { DICT[k] = entries[k]; });
@@ -182,18 +184,30 @@
     while ((node = walker.nextNode())) {
       const p = node.parentElement;
       if (!p || ['SCRIPT','STYLE','TEXTAREA'].includes(p.tagName) || p.closest('[data-no-tr]')) continue;
-      if (!ORIG_TEXT.has(node)) ORIG_TEXT.set(node, node.nodeValue);
+      if (!ORIG_TEXT.has(node) || LAST_TEXT.get(node) !== node.nodeValue) {
+        ORIG_TEXT.set(node, node.nodeValue);
+      }
       const base = ORIG_TEXT.get(node);
-      if (!base || !/[A-Za-zÇçĞğİıÖöŞşÜüÝýÄäŇňА-Яа-яЁё]/.test(base)) continue;
+      if (!base || !/[A-Za-zÇçĞğİıÖöŞşÜüÝýÄäŇňА-Яа-яЁё]/.test(base)) {
+        LAST_TEXT.set(node, node.nodeValue);
+        continue;
+      }
       const trn = translateText(base, l, legacyFn);
       if (node.nodeValue !== trn) node.nodeValue = trn;
+      LAST_TEXT.set(node, node.nodeValue);
     }
     rootEl.querySelectorAll('[placeholder],[title]').forEach(el => {
       if (el.closest('[data-no-tr]')) return;
+      const curPh = el.getAttribute('placeholder') || '';
+      const curTi = el.getAttribute('title') || '';
       let saved = ORIG_ATTR.get(el);
+      const last = LAST_ATTR.get(el);
       if (!saved) {
-        saved = { placeholder: el.getAttribute('placeholder') || '', title: el.getAttribute('title') || '' };
+        saved = { placeholder: curPh, title: curTi };
         ORIG_ATTR.set(el, saved);
+      } else {
+        if (last && curPh !== last.placeholder) saved.placeholder = curPh;
+        if (last && curTi !== last.title) saved.title = curTi;
       }
       if (saved.placeholder) {
         const np = translateText(saved.placeholder, l, legacyFn);
@@ -203,6 +217,7 @@
         const nt = translateText(saved.title, l, legacyFn);
         if (el.title !== nt) el.title = nt;
       }
+      LAST_ATTR.set(el, { placeholder: el.getAttribute('placeholder') || '', title: el.getAttribute('title') || '' });
     });
   }
 
