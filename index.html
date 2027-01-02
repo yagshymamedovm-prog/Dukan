@@ -28,9 +28,6 @@
     .lv-pill{background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:11px;padding:9px 13px;font-size:12px;font-weight:700;color:var(--ink2)}
     .login-panel{display:flex;align-items:center;justify-content:center;padding:34px}
     .login-box{width:100%;max-width:410px}
-    .demo-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
-    .demo-acc{border:1px solid var(--border);background:var(--card);border-radius:11px;padding:8px 10px;text-align:left;cursor:pointer}
-    .demo-acc:hover{border-color:var(--accent)}
     .app-layout{display:flex;min-height:100vh}
     .sidebar{width:var(--side-w);position:fixed;inset:0 auto 0 0;z-index:40;background:var(--sidebar);display:flex;flex-direction:column;transition:transform .25s}
     .side-head{display:flex;align-items:center}
@@ -312,8 +309,6 @@
     body.theme-light .lv-hero h1 span{background:linear-gradient(90deg,#059669,#0284c7);-webkit-background-clip:text;background-clip:text;color:transparent}
     body.theme-light .lv-pill{background:#ffffff;color:#334155;border-color:rgba(15,23,42,.1);box-shadow:0 2px 8px rgba(15,23,42,.04)}
     body.theme-light .login-box{background:#ffffff;padding:28px;border-radius:20px;border:1px solid rgba(15,23,42,.08);box-shadow:0 12px 36px rgba(15,23,42,.06)}
-    body.theme-light .demo-acc{background:#f8fafc;color:#0f172a}
-    body.theme-light .demo-acc:hover{background:#ecfdf5}
     .ui-dd{position:relative;display:inline-block}
     .ui-dd>summary{list-style:none;cursor:pointer;user-select:none}
     .ui-dd>summary::-webkit-details-marker{display:none}
@@ -1922,8 +1917,46 @@
       const sb = (CONFIG.SUPABASE_URL && CONFIG.SUPABASE_ANON_KEY && window.supabase)
         ? window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY) : null;
 
-      const IS_DEMO_MODE = false;
-      const STORE_ACCOUNTS = [];
+      function hashSecret(val) {
+        const s = 'sarga_v6:' + String(val || '');
+        const seeds = [2166136261, 374761393, 668265263, 2246822519];
+        return 'h1:' + seeds.map((seed, idx) => {
+          let h = seed >>> 0;
+          for (let i = 0; i < s.length; i++) {
+            h ^= s.charCodeAt(i) + idx * 31;
+            h = Math.imul(h, 16777619) >>> 0;
+          }
+          return h.toString(16).padStart(8, '0');
+        }).join('');
+      }
+      function matchesSecret(input, stored) {
+        const a = String(input || '').trim(), b = String(stored || '').trim();
+        if (!a || !b) return false;
+        return b === a || b === hashSecret(a);
+      }
+      async function fetchStoreCredMap() {
+        if (sb && navigator.onLine) {
+          try {
+            const { data } = await sb.from('sarga_config').select('value').eq('key', 'store_cred_map').maybeSingle();
+            if (data && data.value && typeof data.value === 'object') return data.value;
+          } catch {}
+        }
+        try {
+          if (window.SARGA_BRIDGE && typeof window.SARGA_BRIDGE.getConfig === 'function') {
+            const v = window.SARGA_BRIDGE.getConfig('store_cred_map');
+            if (v && typeof v === 'object') return v;
+          }
+        } catch {}
+        return {};
+      }
+      async function saveStoreCredHash(storeId, email, rawPass) {
+        if (!sb || !navigator.onLine) return { error: new Error('offline') };
+        const map = { ...(await fetchStoreCredMap()) };
+        const hashed = hashSecret(rawPass);
+        if (storeId) map[String(storeId)] = hashed;
+        if (email) map[String(email).trim().toLowerCase()] = hashed;
+        return await sb.from('sarga_config').upsert([{ key: 'store_cred_map', value: map, updated_at: new Date().toISOString() }], { onConflict: 'key' });
+      }
 
       (function () {
         try {
@@ -1938,15 +1971,24 @@
         } catch {}
       })();
 
-      // Canlı sürüme ilk geçişte cihazdaki eski demo kayıtlarını bir defalık temizle
+      // Eski demo oturumu/önbelleği varsa bir defalık temizle (gerçek canlı oturumu koru)
       if (localStorage.getItem('sm_dukan_prod_live_v1') !== '1') {
         try {
-          Object.keys(localStorage).forEach(k => {
-            if (k.startsWith('sm_db_') || k.startsWith('sm_partner_session') || k.startsWith('sm_payout') || k.startsWith('sm_offline_queue')) {
-              localStorage.removeItem(k);
-            }
-          });
-          if (window.indexedDB) indexedDB.deleteDatabase('sarga_panel_db');
+          const legacyIds = new Set(['altyn_sac', 'dost_pizza', 'tamdyr', 'bereket']);
+          let ses = null;
+          try { ses = JSON.parse(localStorage.getItem('sm_partner_session') || 'null'); } catch {}
+          let cachedStores = [];
+          try { cachedStores = JSON.parse(localStorage.getItem('sm_db_stores') || '[]'); } catch {}
+          const hasLegacyDemo = (ses && (ses.demo || legacyIds.has(ses.storeId))) ||
+            (Array.isArray(cachedStores) && cachedStores.some(s => s && legacyIds.has(s.id)));
+          if (hasLegacyDemo) {
+            Object.keys(localStorage).forEach(k => {
+              if (k.startsWith('sm_db_') || k.startsWith('sm_partner_session') || k.startsWith('sm_payout') || k.startsWith('sm_offline_queue')) {
+                localStorage.removeItem(k);
+              }
+            });
+            if (window.indexedDB) indexedDB.deleteDatabase('sarga_panel_db');
+          }
         } catch {}
         localStorage.setItem('sm_dukan_prod_live_v1', '1');
       }
@@ -8382,7 +8424,7 @@ setInterval(() => { try { ledgerSync(); scanPendingReviews(); } catch (e) {} }, 
             '<form id="login2faForm"><div class="field"><label>6 Haneli Doğrulama Kodu *</label><input id="l2faCode" required maxlength="12" placeholder="6 haneli kod veya XXXX-XXXX kurtarma kodu" style="font-size:22px;letter-spacing:6px;text-align:center;" /></div><div class="err-box" id="login2faErr"></div><button type="submit" class="btn-primary">Doğrula ve Giriş Yap</button></form>' +
             '<div style="display:flex;gap:8px;margin-top:12px;"><button type="button" class="pill-btn closed" style="width:100%;justify-content:center;" id="cancel2faBtn">Geri Dön</button></div></div></div></div>';
         }
-        return '<div class="login-screen"><div class="login-visual"><div style="display:flex;align-items:center;gap:12px;"><div class="lv-logo">S</div><div><strong style="font-size:18px;" data-no-tr="1">Sarga</strong><div style="font-size:11px;color:var(--accent);font-weight:700;">KURUMSAL İŞLETME YÖNETİM SİSTEMİ</div></div>' + langSw + '</div><div class="lv-hero"><h1>İşletmenizin <span>tüm operasyonları</span> tek merkezde</h1><p style="color:var(--sub);margin-top:12px;max-width:460px;">Sipariş yönetimi, satış terminali, envanter kontrolü, finansal raporlama ve personel planlamasını tek platform üzerinden yönetin.</p><div class="lv-pills"><span class="lv-pill">Sipariş ve KDS Yönetimi</span><span class="lv-pill">Çevrimdışı Kasa Terminali</span><span class="lv-pill">Stok ve Tedarik Kontrolü</span><span class="lv-pill">Finansal Raporlama</span><span class="lv-pill">RFM Müşteri Analitiği</span><span class="lv-pill">Vardiya ve Yetki Yönetimi</span></div></div><div style="font-size:12px;color:var(--muted);">© 2026 Sarga İşletme Platformu</div></div><div class="login-panel"><div class="login-box"><h2 style="font-size:24px;font-weight:800;">Yönetim Paneli Girişi</h2><p style="font-size:12.5px;color:var(--sub);margin-top:4px;">Devam etmek için kurumsal hesap bilgilerinizi giriniz.</p><form id="loginForm"><div class="field"><label>E-posta Adresi</label><input type="email" id="lEmail" required placeholder="ornek@isletme.com" /></div><div class="field"><label>Parola</label><input type="password" id="lPass" required placeholder="••••••" /></div><div class="err-box" id="loginErr"></div><button type="submit" class="btn-primary">Giriş Yap</button></form>'+(IS_DEMO_MODE ? '<div style="margin-top:12px;padding:7px 10px;border-radius:9px;background:rgba(245,158,11,.15);border:1px solid rgba(245,158,11,.4);font-size:11.5px;font-weight:700;color:#b45309;">Demo Modu Etkin (?demo=1) — Hızlı test için bir mağaza seçiniz:</div><div class="demo-grid">'+STORE_ACCOUNTS.map(a=>'<button type="button" class="demo-acc" data-no-tr="1" data-demo-login="'+esc(a.storeId)+'"><strong>'+esc(a.name)+'</strong><span>'+esc(a.email)+'</span></button>').join('')+'</div>' : '')+'</div></div></div>';
+        return '<div class="login-screen"><div class="login-visual"><div style="display:flex;align-items:center;gap:12px;"><div class="lv-logo">S</div><div><strong style="font-size:18px;" data-no-tr="1">Sarga</strong><div style="font-size:11px;color:var(--accent);font-weight:700;">KURUMSAL İŞLETME YÖNETİM SİSTEMİ</div></div>' + langSw + '</div><div class="lv-hero"><h1>İşletmenizin <span>tüm operasyonları</span> tek merkezde</h1><p style="color:var(--sub);margin-top:12px;max-width:460px;">Sipariş yönetimi, satış terminali, envanter kontrolü, finansal raporlama ve personel planlamasını tek platform üzerinden yönetin.</p><div class="lv-pills"><span class="lv-pill">Sipariş ve KDS Yönetimi</span><span class="lv-pill">Çevrimdışı Kasa Terminali</span><span class="lv-pill">Stok ve Tedarik Kontrolü</span><span class="lv-pill">Finansal Raporlama</span><span class="lv-pill">RFM Müşteri Analitiği</span><span class="lv-pill">Vardiya ve Yetki Yönetimi</span></div></div><div style="font-size:12px;color:var(--muted);">© 2026 Sarga İşletme Platformu</div></div><div class="login-panel"><div class="login-box"><h2 style="font-size:24px;font-weight:800;">Yönetim Paneli Girişi</h2><p style="font-size:12.5px;color:var(--sub);margin-top:4px;">Devam etmek için kurumsal hesap bilgilerinizi giriniz.</p><form id="loginForm"><div class="field"><label>E-posta Adresi</label><input type="email" id="lEmail" required placeholder="ornek@isletme.com" /></div><div class="field"><label>Parola</label><input type="password" id="lPass" required placeholder="••••••" /></div><div class="err-box" id="loginErr"></div><button type="submit" class="btn-primary">Giriş Yap</button></form></div></div></div>';
       }
 
       const SVG_PATHS = {
@@ -10324,8 +10366,14 @@ setInterval(() => { try { ledgerSync(); scanPendingReviews(); } catch (e) {} }, 
             const { data: authData, error } = await sb.auth.signInWithPassword({ email: clean, password: pass });
             if (error || !authData?.user) {
               // Admin panelinden olusturulan dukan e-posta/sifre ile dogrudan giris kontrolu
-              const { data: stRows } = await sb.from('stores').select('*').ilike('owner_email', clean);
-              const matchedSt = (stRows || []).find(s => String(s.owner_password || '') === String(pass));
+              const [{ data: stRows }, credMap] = await Promise.all([
+                sb.from('stores').select('*').ilike('owner_email', clean),
+                fetchStoreCredMap()
+              ]);
+              const matchedSt = (stRows || []).find(s => {
+                const stored = s.owner_password || credMap[String(s.id || '')] || credMap[clean] || '';
+                return stored && matchesSecret(pass, stored);
+              });
               if (matchedSt) {
                 clearLoginFails(clean);
                 state.session = { email: clean, storeId: matchedSt.id, name: matchedSt.name, serverRole: 'Eýe', directStoreAuth: true };
@@ -10615,18 +10663,27 @@ setInterval(() => { try { ledgerSync(); scanPendingReviews(); } catch (e) {} }, 
           if (!sb || !navigator.onLine) { toast('Şifre değiştirmek için internet bağlantısı gereklidir.'); return; }
           const email = String(state.session?.email || '').trim().toLowerCase();
           if (state.session?.directStoreAuth) {
-            const { data: stRow, error: selErr } = await sb.from('stores').select('id,owner_password').eq('id', sid()).maybeSingle();
-            if (selErr || !stRow) { toast('Mağaza bilgisi doğrulanamadı: ' + (selErr?.message || 'kayıt bulunamadı')); return; }
-            if (String(stRow.owner_password || '') !== curP) { toast('Mevcut giriş şifreniz hatalı.'); return; }
-            const { error: updErr } = await sb.from('stores').update({ owner_password: newP }).eq('id', sid());
-            if (updErr) { toast('Şifre güncellenemedi: ' + updErr.message); return; }
+            const [{ data: stRow }, credMap] = await Promise.all([
+              sb.from('stores').select('*').eq('id', sid()).maybeSingle(),
+              fetchStoreCredMap()
+            ]);
+            const curStored = (stRow && stRow.owner_password) || credMap[String(sid())] || credMap[email] || '';
+            if (!curStored || !matchesSecret(curP, curStored)) { toast('Mevcut giriş şifreniz hatalı.'); return; }
+            let dbErr = null;
+            try {
+              const r = await sb.from('stores').update({ owner_password: newP }).eq('id', sid());
+              dbErr = r?.error || null;
+            } catch (ex) { dbErr = ex; }
+            const cfgRes = await saveStoreCredHash(sid(), email, newP);
+            if (dbErr && cfgRes?.error) { toast('Şifre güncellenemedi: ' + (dbErr.message || cfgRes.error.message)); return; }
             try { await sb.auth.updateUser({ password: newP }); } catch {}
           } else {
             const { error: reAuthErr } = await sb.auth.signInWithPassword({ email, password: curP });
             if (reAuthErr) { toast('Mevcut giriş şifreniz hatalı.'); return; }
             const { error: authUpdErr } = await sb.auth.updateUser({ password: newP });
             if (authUpdErr) { toast('Supabase Auth şifresi güncellenemedi: ' + authUpdErr.message); return; }
-            await sb.from('stores').update({ owner_password: newP }).eq('id', sid()).catch(() => {});
+            try { await sb.from('stores').update({ owner_password: newP }).eq('id', sid()); } catch {}
+            try { await saveStoreCredHash(sid(), email, newP); } catch {}
           }
           document.getElementById('chgCurPass').value = '';
           document.getElementById('chgNewPass').value = '';
