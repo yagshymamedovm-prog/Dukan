@@ -2467,7 +2467,7 @@ return;
 
       // Multi-tab real-time sync (BroadcastChannel)
       const bc = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('sahermarket_studio_sync') : null;
-      if (bc) bc.onmessage = () => { reloadLocal(); render(); renderKds(); };
+      if (bc) bc.onmessage = () => { reloadLocal(); renderBg(); renderKds(); };
       function broadcastSync() { _flushLsQueue(); try { bc && bc.postMessage({ ts: Date.now() }); } catch {} }
 
       const WEEK_DAYS = [
@@ -3330,40 +3330,9 @@ return;
         state.urgentOrderCode = null;
         document.getElementById('urgentOrderModal')?.classList.remove('open');
       }
-      function openUrgentOrderCard(o) {
-        if (!o) return;
-        const accMin = Math.max(1, Math.min(10, Number(currentStore()?.orderAcceptMin || 3)));
-        const accTotSec = accMin * 60;
-        state.urgentOrderCode = o.code; state.urgentSecLeft = accTotSec;
-        const zoneWarn = detectZoneIssue(o);
-        document.getElementById('urgentOrderBody').innerHTML =
-          '<div style="display:flex;justify-content:space-between;font-size:16px;font-weight:800;margin-bottom:6px;"><span>' + esc(o.code) + '</span><span style="color:#34d399;">' + fmt(o.total) + '</span></div>' +
-          '<div style="font-size:12.5px;margin-bottom:6px;">👤 <b>' + esc(o.customerName) + '</b> • 📞 ' + esc(o.customerPhone) + '<br/>📍 ' + esc(o.address) + '</div>' +
-          (zoneWarn ? '<div style="color:#fca5a5;font-weight:800;font-size:12px;margin-bottom:6px;">⚠️ ' + esc(zoneWarn) + '</div>' : '') +
-          '<div style="border-top:1px solid var(--border);padding-top:6px;">' + (o.items||[]).map(i=>'<div style="display:flex;justify-content:space-between;font-size:13px;"><span><b>'+i.qty+'×</b> '+esc(i.title)+'</span><span>'+fmt(i.price*i.qty)+'</span></div>').join('') + '</div>';
-        document.getElementById('urgentOrderModal').classList.add('open');
-        clearInterval(urgentTimerInt);
-        const updateArc = () => {
-          const m = Math.floor(state.urgentSecLeft / 60), s = state.urgentSecLeft % 60;
-          document.getElementById('urgentRingTime').textContent = String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0');
-          const frac = Math.max(0, state.urgentSecLeft / accTotSec);
-          document.getElementById('urgentRingArc').setAttribute('stroke-dashoffset', String((326.7 * (1 - frac)).toFixed(1)));
-        };
-        updateArc();
-        urgentTimerInt = setInterval(async () => {
-          const curO = myOrders().find(x => x.code === state.urgentOrderCode);
-          if (!curO || curO.status !== 'new') { closeUrgentOrderCard(); return; }
-          state.urgentSecLeft--;
-          updateArc();
-          if (state.urgentSecLeft <= 0) {
-            const expCode = state.urgentOrderCode;
-            closeUrgentOrderCard();
-            await saveStoreFields({ busyExtraMin: 30, announcement: 'İşletme şu an yoğun — teslimat +30 dk' });
-            await logAudit(accMin + ' dk onay süresi doldu', expCode + ' → Yoğunluk (+30 dk) açıldı');
-            toast(accMin + ' dakika doldu — Müşteri vitrininde yoğunluk (+30 dk) açıldı.');
-            render();
-          }
-        }, 1000);
+      function openUrgentOrderCard() {
+        /* Sağ alttaki acil sipariş popup kartı devre dışı bırakıldı (üst alarm şeridi + bildirim + Kanban aktif) */
+        return;
       }
 
       // Offline Queue & Stock Conflict Modal Renderer
@@ -5437,7 +5406,7 @@ return;
             const loc = prevMap[r.id] || {};
             return {
               id:r.id, name:r.name, ownerEmail:r.owner_email, emoji:r.emoji||'🏪', isOpen:r.is_open!==false, is24h:!!r.is_24h,
-              city:r.city||'Aşgabat', branchGroup:r.branch_group||loc.branchGroup||'', phone:r.phone||'', logoUrl:r.logo_url||'', coverUrl:r.cover_url||'',
+              city:r.city||'Aşgabat', address:r.address||loc.address||'', branchGroup:r.branch_group||loc.branchGroup||'', phone:r.phone||'', logoUrl:r.logo_url||'', coverUrl:r.cover_url||'',
               minOrder:Number(r.min_order||0), deliveryFee:Number(r.delivery_fee||0), freeDeliveryOver:Number(r.free_delivery_over||0),
               eta:r.eta||loc.eta||'25–40 dk', busyExtraMin:Number(r.busy_extra_min||0), announcement:r.announcement||'', autoAccept:!!r.auto_accept,
               autoCourierAssign: loc.autoCourierAssign !== undefined ? loc.autoCourierAssign : true,
@@ -5516,7 +5485,7 @@ return;
           }
         }
         _cacheVer++; _ledgerDirty = true;
-        render();
+        renderBg();
       }
 
       let rtChannel = null;
@@ -5545,9 +5514,9 @@ return;
             if (st && st.autoAccept && o.status === 'new') {
               await updateOrderStatus(o.code, 'preparing'); playAlarm(); toast('Otomatik kabul ve hazırlık: ' + o.code); if (st.autoPrintKitchenTicket !== false) printStationKitchenTickets(o, true); else printReceipt(o.code, false);
             } else {
-              state.hasAlarm = true; playEventSound('urgent'); toast('🔔 TÄZE SARGYT GELDI: ' + o.code); if (st?.autoPrintKitchenTicket !== false) printStationKitchenTickets(o, true); openUrgentOrderCard(o);
+              state.hasAlarm = true; playEventSound('urgent'); toast('🔔 TÄZE SARGYT GELDI: ' + o.code); if (st?.autoPrintKitchenTicket !== false) printStationKitchenTickets(o, true);
               if (Notification.permission === 'granted') new Notification('ŞäherMarket — Täze sargyt!', { body: o.code + ' • ' + fmt(o.total) });
-              render(); renderKds();
+              renderBg(); renderKds();
             }
             broadcastSync();
           })
@@ -5560,13 +5529,22 @@ return;
         if (idx === -1) { state.stores.push({ id:sid(), isOpen:true }); idx = state.stores.length - 1; }
         state.stores[idx] = { ...state.stores[idx], ...patch }; saveJSON(K.STORES, state.stores); broadcastSync();
         if (sb && navigator.onLine) {
-          const map = {}, keys = { isOpen:'is_open', is24h:'is_24h', city:'city', branchGroup:'branch_group', pauseUntil:'pause_until', weeklyHours:'weekly_hours', deliveryZones:'delivery_zones', timeSlots:'time_slots', slotsEnabled:'slots_enabled', eta:'eta', busyExtraMin:'busy_extra_min', autoAccept:'auto_accept', autoCourierAssign:'auto_courier_assign', courierMode:'courier_mode', loyaltyEnabled:'loyalty_enabled', loyaltyConfig:'loyalty_config', weatherMode:'weather_mode', dailyGoal:'daily_goal', monthlyGoal:'monthly_goal', freeGiftOver:'free_gift_over', freeGiftText:'free_gift_text', firstOrderDiscount:'first_order_discount', birthdayDiscount:'birthday_discount', name:'name', phone:'phone', announcement:'announcement', minOrder:'min_order', deliveryFee:'delivery_fee', freeDeliveryOver:'free_delivery_over', logoUrl:'logo_url', coverUrl:'cover_url', bakingNextAt:'baking_next_at', bagFeeEnabled:'bag_fee_enabled', bagFeePrice:'bag_fee_price', bagFeeMinTotal:'bag_fee_min_total', features:'features', rfmMode:'rfm_mode', happyHour:'happy_hour', receiptCfg:'receipt_cfg', holidayAutoToggle:'holiday_auto_toggle', slaEscalationMin:'sla_escalation_min', courierPayCfg:'courier_pay_cfg', pendingProfileChanges:'pending_profile_changes', unitCosts:'unit_costs' };
+          const map = {}, keys = { isOpen:'is_open', is24h:'is_24h', city:'city', address:'address', branchGroup:'branch_group', pauseUntil:'pause_until', weeklyHours:'weekly_hours', deliveryZones:'delivery_zones', timeSlots:'time_slots', slotsEnabled:'slots_enabled', eta:'eta', busyExtraMin:'busy_extra_min', autoAccept:'auto_accept', autoCourierAssign:'auto_courier_assign', courierMode:'courier_mode', loyaltyEnabled:'loyalty_enabled', loyaltyConfig:'loyalty_config', weatherMode:'weather_mode', dailyGoal:'daily_goal', monthlyGoal:'monthly_goal', freeGiftOver:'free_gift_over', freeGiftText:'free_gift_text', firstOrderDiscount:'first_order_discount', birthdayDiscount:'birthday_discount', name:'name', phone:'phone', announcement:'announcement', minOrder:'min_order', deliveryFee:'delivery_fee', freeDeliveryOver:'free_delivery_over', logoUrl:'logo_url', coverUrl:'cover_url', bakingNextAt:'baking_next_at', bagFeeEnabled:'bag_fee_enabled', bagFeePrice:'bag_fee_price', bagFeeMinTotal:'bag_fee_min_total', features:'features', rfmMode:'rfm_mode', happyHour:'happy_hour', receiptCfg:'receipt_cfg', holidayAutoToggle:'holiday_auto_toggle', slaEscalationMin:'sla_escalation_min', courierPayCfg:'courier_pay_cfg', pendingProfileChanges:'pending_profile_changes', unitCosts:'unit_costs' };
           for (const k in patch) if (keys[k]) map[keys[k]] = patch[k];
           if (Object.keys(map).length) {
             const updRes = await sb.from('stores').update(map).eq('id', sid());
-            if (updRes && updRes.error && map.is_open !== undefined) {
-              await sb.from('stores').update({ is_open: map.is_open }).eq('id', sid());
+            if (updRes && updRes.error) {
+              if (map.is_open !== undefined) await sb.from('stores').update({ is_open: map.is_open }).eq('id', sid());
+              if (map.address !== undefined) await sb.from('stores').update({ address: map.address }).eq('id', sid());
             }
+          }
+          if (patch.address !== undefined) {
+            try {
+              const { data: smRow } = await sb.from('sarga_config').select('value').eq('key', 'stores_meta').maybeSingle();
+              const sm = (smRow && smRow.value && typeof smRow.value === 'object') ? { ...smRow.value } : {};
+              sm[sid()] = { ...(sm[sid()] || {}), address: patch.address };
+              await sb.from('sarga_config').upsert([{ key: 'stores_meta', value: sm, updated_at: new Date().toISOString() }], { onConflict: 'key' });
+            } catch {}
           }
         }
       }
@@ -5616,16 +5594,20 @@ return;
         state.selectedOrders = state.selectedOrders.filter(x => x !== code);
         saveJSON(K.ORDERS, state.orders); broadcastSync();
         if (sb && navigator.onLine) { const rOrd = await sb.from('orders').update(upd).eq('code', code).eq('store_id', sid()); if (rOrd && rOrd.error) await sb.from('orders').update({ status:newStatus }).eq('code', code).eq('store_id', sid()); }
-        if (newStatus === 'preparing' && o.orderType !== 'takeaway' && !o.tableNo) {
-          const stMode = currentStore()?.courierMode || 'store';
+        if ((newStatus === 'preparing' || newStatus === 'onway') && o.orderType !== 'takeaway' && !o.tableNo) {
+          const stMode = currentStore()?.courierMode || 'sarga';
           const activeOwnCouriers = myStoreCouriers().filter(c => isCourierApproved(c) && getCourierDutyStatus(c) === 'on_duty');
-          const useStorePool = stMode === 'store' || (stMode === 'auto' && activeOwnCouriers.length > 0);
+          // Mağazanın aktif onaylı kuryesi yoksa siparişi asla boş dükkan havuzunda bırakma — Sarga kurye havuzuna gönder
+          const useStorePool = (stMode === 'store' || stMode === 'auto') && activeOwnCouriers.length > 0;
           o.courierScope = useStorePool ? 'store' : 'sarga';
           if (useStorePool && currentStore()?.autoCourierAssign && !o.courierName) {
             await assignBestCourier(o, true);
           }
           if (sb && navigator.onLine) {
-            await sb.from('orders').update({ courier_scope: o.courierScope, courier_name: o.courierName || null }).eq('code', o.code).eq('store_id', sid());
+            const rScope = await sb.from('orders').update({ courier_scope: o.courierScope, courier_name: o.courierName || null }).eq('code', o.code).eq('store_id', sid());
+            if (rScope && rScope.error && o.courierName) {
+              await sb.from('orders').update({ courier_name: o.courierName }).eq('code', o.code).eq('store_id', sid());
+            }
           }
           saveJSON(K.ORDERS, state.orders);
           if (!o.courierNotifiedAt) {
@@ -5654,7 +5636,12 @@ return;
         }
         await logAudit('Sargyt ýagdaýy', code + ' → ' + newStatus);
         dispatchCustomerStatusNotification(o, newStatus);
-        toast('Sargyt täzelendi ✓'); render(); renderKds();
+        if (newStatus === 'onway' && o.orderType !== 'takeaway' && !o.tableNo && !o.courierName) {
+          toast('Sipariş Sarga kurye havuzunda hazır — kurye atanması bekleniyor');
+        } else {
+          toast('Sargyt täzelendi ✓');
+        }
+        render(); renderKds();
       }
 
       function renderKds() {} /* KDS ayrı Restoran POS sitesine taşındı */
@@ -5714,7 +5701,9 @@ return;
 
           '<div class="oc-actions">' +
             (o.status==='onway' && o.orderType!=='takeaway'
-              ? '<span class="stock-pill stock-ok" style="flex:1;text-align:center;padding:8px 6px;font-size:11.5px;">Kuryede • Teslimat Bekleniyor</span>'
+              ? (o.courierName
+                ? '<span class="stock-pill stock-ok" style="flex:1;text-align:center;padding:8px 6px;font-size:11.5px;">Kuryede (' + esc(o.courierName) + ') • Yolda</span>'
+                : '<span class="stock-pill stock-low" style="flex:1;text-align:center;padding:8px 6px;font-size:11.5px;">Kurye Bekleniyor • Sarga Havuzunda</span>')
               : (o.status==='preparing' && o.orderType==='takeaway'
                 ? '<button type="button" class="act-btn next" data-next-code="'+esc(o.code)+'" data-next-st="delivered">Teslim Edildi (Gel-Al)</button>'
                 : (sm.next ? '<button type="button" class="act-btn next" data-next-code="'+esc(o.code)+'" data-next-st="'+sm.next+'">' + (o.status === 'new' ? esc(getSectorProfile().prepBtn || sm.nextLabel) : sm.nextLabel) + '</button>' : ''))) +
@@ -7529,7 +7518,7 @@ return;
                     '</div>' +
                   '</div>' +
                   '<details class="set-acc" style="margin-top:11px;">' +
-                    '<summary><span>Profil, Logo & Kapak Değişikliği <small style="color:var(--sub);font-weight:500;">(Admin onaylı)</small></span></summary>' +
+                    '<summary><span style="display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;"><span>Profil, Logo &amp; Kapak Değişikliği</span><small style="color:var(--sub);font-weight:500;">(Admin onaylı)</small></span></summary>' +
                     '<div class="set-acc-body">' +
                       '<div class="k-s" style="margin-bottom:9px;">Görsel ve ad değişiklikleri Admin onayından sonra vitrine yansır.</div>' +
                       '<div class="form-2">' +
@@ -7547,6 +7536,7 @@ return;
 
                 '<form id="settingsForm" novalidate class="card" style="margin:0;">' +
                   '<div class="card-head"><div class="card-title">Vitrin, Teslimat ve Ödeme Ayarları</div><button type="submit" class="pill-btn primary">Kaydet</button></div>' +
+                  '<div class="field" style="margin-top:0;margin-bottom:12px;"><label>İşletme Adresi (Kurye Alış Konumu)</label><input id="sStoreAddress" value="' + esc(store.address || '') + '" placeholder="Örn: 6. Kvartal, Magtymguly Cad. No:12" /><div class="k-s" style="margin-top:4px;">Yalnızca Admin ve Kurye panelinde alış konumu olarak görünür; müşterilere gösterilmez.</div></div>' +
                   '<div class="set-sec-hd" style="margin-top:0;padding-top:0;border-top:none;">Teslimat, Süre ve Ödeme Tercihleri</div>' +
                   '<div class="form-3">' +
                     '<div class="field" style="margin-top:0;"><label>Min. Sepet (m.)</label><input id="sMinOrder" type="number" min="0" value="' + Number(store.minOrder || 0) + '" /></div>' +
@@ -9110,6 +9100,30 @@ setInterval(() => { try { ledgerSync(); scanPendingReviews(); } catch (e) {} }, 
           else if (e.target.closest('button, a') && !e.target.closest('summary')) setTimeout(() => dd.removeAttribute('open'), 10);
         });
       });
+
+      let _bgRenderPending = false, _bgRenderTimer = null;
+      function isDukanBusyUi() {
+        if (document.querySelector('details.ui-dd[open], details.more-dd[open], details.dd-sub[open]')) return true;
+        if (document.querySelector('.modal-overlay.open, #spcModal.open')) return true;
+        const ae = document.activeElement, rootEl = document.getElementById('root');
+        if (ae && rootEl && rootEl.contains(ae) && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) return true;
+        return false;
+      }
+      function renderBg() {
+        if (isDukanBusyUi()) { _bgRenderPending = true; return; }
+        _bgRenderPending = false;
+        render();
+      }
+      function flushDukanBgRender() {
+        if (!_bgRenderPending) return;
+        clearTimeout(_bgRenderTimer);
+        _bgRenderTimer = setTimeout(() => {
+          if (_bgRenderPending && !isDukanBusyUi()) { _bgRenderPending = false; render(); }
+        }, 400);
+      }
+      document.addEventListener('toggle', e => { if (e.target && e.target.tagName === 'DETAILS' && !e.target.open) flushDukanBgRender(); }, true);
+      document.getElementById('root')?.addEventListener('focusout', () => flushDukanBgRender());
+      document.addEventListener('click', () => { if (_bgRenderPending) flushDukanBgRender(); });
 
       let _searchDebTimer = null;
       function render() {
@@ -10737,6 +10751,7 @@ setInterval(() => { try { ledgerSync(); scanPendingReviews(); } catch (e) {} }, 
             WEEK_DAYS.forEach(d => { wh[d.k] = { open: !!g('wh_on_' + d.k)?.checked, from: g('wh_fr_' + d.k)?.value || '09:00', to: g('wh_to_' + d.k)?.value || '22:00' }; });
             patchObj.weeklyHours = wh;
           }
+          if (g('sStoreAddress')) patchObj.address = g('sStoreAddress').value.trim();
           if (g('sMinOrder')) patchObj.minOrder = Math.max(0, Number(g('sMinOrder').value || 0));
           if (g('sDelivFee')) patchObj.deliveryFee = Math.max(0, Number(g('sDelivFee').value || 0));
           if (g('sFreeDeliv')) patchObj.freeDeliveryOver = Math.max(0, Number(g('sFreeDeliv').value || 0));
@@ -12589,7 +12604,7 @@ window.addEventListener('storage', e => { if (e.key === K.PRODUCTS && state.sess
       setInterval(() => { try { recurRun(); } catch (e) {} }, 300000);
       setTimeout(() => { try { gwTplSeed(); recurRun(); ledgerSync(); } catch (e) {} }, 4000);
       window.addEventListener('sarga:config-updated', ev => {
-        if (ev.detail && ev.detail.key === 'store_courier_approvals') render();
+        if (ev.detail && ev.detail.key === 'store_courier_approvals') renderBg();
       });
       window.addEventListener('sarga:chat-updated', ev => {
         const b = document.getElementById('dukanChatBadge');
