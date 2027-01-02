@@ -4113,7 +4113,10 @@ return;
           : (tab === 'support' ?
             '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:9px 11px;border-radius:10px;background:var(--surface);border:1px solid var(--border);margin-bottom:10px;font-size:12px;">' +
               '<span>Mağaza Kodu: <b>#' + esc(sid()) + '</b> • Sarga Destek Ekibi</span>' +
-              '<button type="button" class="ico-btn" id="copyStoreCodeHelpBtn">Kodu Kopyala</button>' +
+              '<span style="display:inline-flex;gap:6px;flex-wrap:wrap;">' +
+                '<button type="button" class="ico-btn ok" id="helpOpenChatBtn">Merkez ile Canlı Sohbet</button>' +
+                '<button type="button" class="ico-btn" id="copyStoreCodeHelpBtn">Kodu Kopyala</button>' +
+              '</span>' +
             '</div>' +
             '<form id="supportTicketForm" style="margin-bottom:12px;">' +
               '<div class="form-3">' +
@@ -7557,7 +7560,16 @@ return;
 
               '<div class="set-col">' +
                 '<div class="card" style="margin:0;">' +
-                  '<div class="card-head"><div class="card-title">Hesap Güvenliği (Parola, PIN & 2FA)</div><span class="stock-pill ' + (aCfg.twofaEnabled ? 'stock-ok' : 'stock-low') + '">2FA: ' + (aCfg.twofaEnabled ? 'Etkin' : 'Kapalı') + '</span></div>' +
+                  '<div class="card-head"><div class="card-title">Hesap Giriş Şifresini Değiştir</div><span class="stock-pill stock-ok">' + esc(state.session?.email || '') + '</span></div>' +
+                  '<form id="changeLoginPassForm">' +
+                    '<div class="field" style="margin-top:0;"><label>Mevcut Giriş Şifresi *</label><input id="chgCurPass" type="password" required placeholder="Mevcut şifreniz" class="search-inp" style="width:100%;" /></div>' +
+                    '<div class="form-2" style="margin-top:8px;"><div class="field" style="margin-top:0;"><label>Yeni Şifre (en az 6 karakter) *</label><input id="chgNewPass" type="password" required minlength="6" placeholder="Yeni şifre" class="search-inp" style="min-width:0;" /></div><div class="field" style="margin-top:0;"><label>Yeni Şifre (Tekrar) *</label><input id="chgNewPass2" type="password" required minlength="6" placeholder="Yeni şifre tekrar" class="search-inp" style="min-width:0;" /></div></div>' +
+                    '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:9px;flex-wrap:wrap;gap:6px;"><span class="k-s">Dükkan paneline giriş yaparken kullandığınız şifreyi buradan değiştirebilirsiniz.</span><button type="submit" class="ico-btn ok">Giriş Şifresini Güncelle</button></div>' +
+                  '</form>' +
+                '</div>' +
+
+                '<div class="card" style="margin:0;">' +
+                  '<div class="card-head"><div class="card-title">Panel İçi Yönetici Onay Parolası, PIN & 2FA</div><span class="stock-pill ' + (aCfg.twofaEnabled ? 'stock-ok' : 'stock-low') + '">2FA: ' + (aCfg.twofaEnabled ? 'Etkin' : 'Kapalı') + '</span></div>' +
                   '<form id="storeSecurityForm">' +
                     '<div class="form-2"><input id="secMgrPass" type="password" minlength="6" placeholder="Yeni Parola (min 6)" class="search-inp" style="min-width:0;" /><input id="secOwnerPin" type="password" maxlength="4" inputmode="numeric" placeholder="4 Haneli PIN" class="search-inp" style="min-width:0;" /></div>' +
                     '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:9px;flex-wrap:wrap;gap:6px;"><span class="k-s">Parola: <b>' + (aCfg.mgrPassHash ? 'Tanımlı' : 'Yok') + '</b> • PIN: <b>' + (aCfg.ownerPinHash ? 'Tanımlı' : 'Yok') + '</b></span><div style="display:flex;gap:5px;flex-wrap:wrap;"><button type="submit" class="ico-btn ok">Kaydet</button>' +
@@ -8161,6 +8173,8 @@ setInterval(() => { try { ledgerSync(); scanPendingReviews(); } catch (e) {} }, 
               : (!isOpen ? 'Kapalı' : ('Açık' + (busyMin ? (' +' + busyMin + ' dk') : '') + (store.weatherMode ? ' • Yağışlı' : '')));
             const icoSearch = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>';
             const icoBell = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>';
+            const icoChat = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>';
+            const chatUnread = (window.SARGA_PANEL_CHAT && typeof window.SARGA_PANEL_CHAT.getUnread === 'function') ? Number(window.SARGA_PANEL_CHAT.getUnread() || 0) : 0;
             const icoMenu = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>';
             const staffRolesOn = adminAllows('staff_roles');
             return '<div class="tb-actions">' +
@@ -8189,6 +8203,7 @@ setInterval(() => { try { ledgerSync(); scanPendingReviews(); } catch (e) {} }, 
                 '</div></details>' +
               '</div></details>' +
               '<span class="tb-sep"></span>' +
+              '<button type="button" class="tb-ico-btn" id="openLiveChatBtn" data-ico-done="1" aria-label="Sarga Merkez ile Canlı Sohbet" title="Sarga Merkez ile Canlı Sohbet">'+icoChat+'<span class="bell-badge" id="dukanChatBadge" style="'+(chatUnread?'':'display:none;')+'">'+(chatUnread||'')+'</span></button>' +
               '<button type="button" class="tb-ico-btn" id="xBellBtn" data-ico-done="1" aria-label="Bildirim merkezi" title="Bildirim Merkezi">'+icoBell+(xUnread()?'<span class="bell-badge">'+xUnread()+'</span>':'')+'</button>' +
               '<details class="ui-dd"><summary class="tb-menu-btn" data-ico-done="1" title="Operasyon, Görünüm ve Yardım">'+icoMenu+'<span>Menü</span></summary><div class="ui-dd-panel">' +
                 '<div class="ui-dd-lbl">Günlük Operasyon</div>' +
@@ -8959,6 +8974,7 @@ setInterval(() => { try { ledgerSync(); scanPendingReviews(); } catch (e) {} }, 
           }
           attachVirtualTables();
           if (window.SARGA_DUKAN_SYNC) window.SARGA_DUKAN_SYNC.afterRender();
+          if (window.SARGA_PANEL_CHAT && !state.session) window.SARGA_PANEL_CHAT.refresh();
           if (window.SARGA_DUKAN_I18N) {
             window.SARGA_DUKAN_I18N.tree(rootEl, state.lang, localizeText);
             document.querySelectorAll('.modal-overlay, .kds-overlay, .urgent-overlay, #netBanner').forEach(m => window.SARGA_DUKAN_I18N.tree(m, state.lang, localizeText));
@@ -9354,6 +9370,7 @@ setInterval(() => { try { ledgerSync(); scanPendingReviews(); } catch (e) {} }, 
         const goT = e.target.closest('[data-help-go-tab]');
         if (goT) { state.tab = goT.getAttribute('data-help-go-tab'); document.getElementById('helpCenterModal').classList.remove('open'); render(); return; }
         if (e.target.id === 'copyStoreCodeHelpBtn') { navigator.clipboard?.writeText(sid()).then(() => toast('Mağaza kodu kopyalandı: ' + sid())); return; }
+        if (e.target.id === 'helpOpenChatBtn') { document.getElementById('helpCenterModal').classList.remove('open'); if (window.SARGA_PANEL_CHAT && typeof window.SARGA_PANEL_CHAT.open === 'function') window.SARGA_PANEL_CHAT.open(); else toast('Canlı sohbet modülü yüklenemedi.'); return; }
         if (e.target.id === 'helpOpenOnbBtn') { document.getElementById('helpCenterModal').classList.remove('open'); state.onbStep = 1; renderOnboardingWizardModal(); document.getElementById('onboardingModal').classList.add('open'); return; }
       });
       document.getElementById('helpModalBody').addEventListener('submit', async e => {
@@ -10200,6 +10217,7 @@ setInterval(() => { try { ledgerSync(); scanPendingReviews(); } catch (e) {} }, 
                 state.activeRole = 'Eýe'; state.serverAllowedTabs = null;
                 saveJSON(K.SESSION, state.session);
                 await registerSession(); await syncSupabase(); startRealtime(); render();
+                if (window.SARGA_PANEL_CHAT) window.SARGA_PANEL_CHAT.refresh();
                 toast('Hoş geldiniz, ' + matchedSt.name); return;
               }
               const failRec = recordLoginFail(clean); logSecurity('Hatalı giriş', clean); errEl.textContent = failRec.lockedUntil ? '5 hatalı deneme nedeniyle hesap 5 dakika kilitlendi.' : ('E-posta adresi veya parola hatalı. Kalan deneme: ' + Math.max(0, 5 - failRec.fails)); errEl.classList.add('show'); return;
@@ -10222,7 +10240,9 @@ setInterval(() => { try { ledgerSync(); scanPendingReviews(); } catch (e) {} }, 
             state.activeRole = access.serverRole; state.serverAllowedTabs = access.allowedTabs;
             const allowed0 = ROLE_TABS[state.activeRole] || ['orders'];
             if (!allowed0.includes(state.tab)) state.tab = allowed0[0];
-            saveJSON(K.SESSION, state.session); await registerSession(); await syncSupabase(); startRealtime(); render(); return;
+            saveJSON(K.SESSION, state.session); await registerSession(); await syncSupabase(); startRealtime(); render();
+            if (window.SARGA_PANEL_CHAT) window.SARGA_PANEL_CHAT.refresh();
+            return;
           }
           errEl.textContent = 'Canlı oturum açmak için internet bağlantısı ve yetkili işletme hesabı gereklidir.'; errEl.classList.add('show'); return;
         } else if (e.target.id==='posForm') {
@@ -10468,6 +10488,37 @@ setInterval(() => { try { ledgerSync(); scanPendingReviews(); } catch (e) {} }, 
         else if (e.target.id==='addKvkkReqForm') {
           createKvkkRequest(document.getElementById('kvCustPhone').value.trim(), document.getElementById('kvCustName').value.trim());
         }
+        else if (e.target.id==='changeLoginPassForm') {
+          if (state.activeRole !== 'Eýe' && state.session?.serverRole !== 'Eýe') { toast('Giriş şifresini yalnızca işletme sahibi değiştirebilir.'); return; }
+          const curP = (document.getElementById('chgCurPass')?.value || '').trim();
+          const newP = (document.getElementById('chgNewPass')?.value || '').trim();
+          const newP2 = (document.getElementById('chgNewPass2')?.value || '').trim();
+          if (!curP || !newP || !newP2) { toast('Tüm şifre alanlarını doldurunuz.'); return; }
+          if (newP.length < 6) { toast('Yeni giriş şifresi en az 6 karakter olmalıdır.'); return; }
+          if (newP !== newP2) { toast('Yeni şifre ve tekrar alanı eşleşmiyor.'); return; }
+          if (newP === curP) { toast('Yeni şifre mevcut şifreden farklı olmalıdır.'); return; }
+          if (!sb || !navigator.onLine) { toast('Şifre değiştirmek için internet bağlantısı gereklidir.'); return; }
+          const email = String(state.session?.email || '').trim().toLowerCase();
+          if (state.session?.directStoreAuth) {
+            const { data: stRow, error: selErr } = await sb.from('stores').select('id,owner_password').eq('id', sid()).maybeSingle();
+            if (selErr || !stRow) { toast('Mağaza bilgisi doğrulanamadı: ' + (selErr?.message || 'kayıt bulunamadı')); return; }
+            if (String(stRow.owner_password || '') !== curP) { toast('Mevcut giriş şifreniz hatalı.'); return; }
+            const { error: updErr } = await sb.from('stores').update({ owner_password: newP }).eq('id', sid());
+            if (updErr) { toast('Şifre güncellenemedi: ' + updErr.message); return; }
+            try { await sb.auth.updateUser({ password: newP }); } catch {}
+          } else {
+            const { error: reAuthErr } = await sb.auth.signInWithPassword({ email, password: curP });
+            if (reAuthErr) { toast('Mevcut giriş şifreniz hatalı.'); return; }
+            const { error: authUpdErr } = await sb.auth.updateUser({ password: newP });
+            if (authUpdErr) { toast('Supabase Auth şifresi güncellenemedi: ' + authUpdErr.message); return; }
+            await sb.from('stores').update({ owner_password: newP }).eq('id', sid()).catch(() => {});
+          }
+          document.getElementById('chgCurPass').value = '';
+          document.getElementById('chgNewPass').value = '';
+          document.getElementById('chgNewPass2').value = '';
+          await logAudit('Giriş şifresi değiştirildi', email);
+          toast('Giriş şifreniz başarıyla güncellendi.');
+        }
         else if (e.target.id==='storeSecurityForm') {
           if (state.activeRole !== 'Eýe' && state.session?.serverRole !== 'Eýe') { toast('Güvenlik parolalarını yalnızca işletme sahibi değiştirebilir.'); return; }
           const mp = document.getElementById('secMgrPass').value.trim(), op = document.getElementById('secOwnerPin').value.trim();
@@ -10545,7 +10596,8 @@ setInterval(() => { try { ledgerSync(); scanPendingReviews(); } catch (e) {} }, 
         if (el('#sideBackdrop')){state.mobileSideOpen=false;render();return;}
         if (el('#dismissAlarmBtn')){state.hasAlarm=false;render();return;}
         if (el('#viewSiteBtn')){const u=(CONFIG.CLIENT_SITE_URL||localStorage.getItem(K.CLIENT_URL)||'').trim(); if(u)window.open(u,'_blank'); else toast('⚙️ Sazlamalardan müşderi saýtynyň salgysyny ýazyň'); return;}
-        if (el('#logoutBtn')){state.session=null;localStorage.removeItem(K.SESSION);if(sb)sb.auth.signOut();render();return;}
+        if (el('#openLiveChatBtn')){if(window.SARGA_PANEL_CHAT && typeof window.SARGA_PANEL_CHAT.open === 'function') window.SARGA_PANEL_CHAT.open(); else toast('Canlı sohbet hazır değil.'); return;}
+        if (el('#logoutBtn')){state.session=null;localStorage.removeItem(K.SESSION);if(sb)sb.auth.signOut();if(window.SARGA_PANEL_CHAT)window.SARGA_PANEL_CHAT.refresh();render();return;}
         if (el('#toggleOpenBtn')){const nextOpen=currentStore().isOpen===false;await saveStoreFields({isOpen:nextOpen,pauseUntil:null});render();return;}
         if (el('[data-busy-set]')){const m=Number(el('[data-busy-set]').getAttribute('data-busy-set'));await saveStoreFields({busyExtraMin:m});toast(m?('Yoğunluk modu: +'+m+' dk'):'Yoğunluk: Normal');render();return;}
         if (el('[data-weather-set]')){const w=Number(el('[data-weather-set]').getAttribute('data-weather-set'));await saveStoreFields({weatherMode:w>0,weatherExtraMin:w,busyExtraMin:w>0?Math.max(Number(currentStore().busyExtraMin||0),w):0});toast(w?('Hava durumu modu: +'+w+' dk'):'Hava durumu: Normal');render();return;}
@@ -12361,6 +12413,13 @@ window.addEventListener('storage', e => { if (e.key === K.PRODUCTS && state.sess
       setTimeout(() => { try { gwTplSeed(); recurRun(); ledgerSync(); } catch (e) {} }, 4000);
       window.addEventListener('sarga:config-updated', ev => {
         if (ev.detail && ev.detail.key === 'store_courier_approvals') render();
+      });
+      window.addEventListener('sarga:chat-updated', ev => {
+        const b = document.getElementById('dukanChatBadge');
+        if (!b) return;
+        const n = Number(ev?.detail?.unread || 0);
+        b.textContent = n > 0 ? String(n) : '';
+        b.style.display = n > 0 ? '' : 'none';
       });
 
       if (state.session) {
