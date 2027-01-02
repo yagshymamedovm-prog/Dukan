@@ -27,7 +27,8 @@
 
   function getIdentity(portal) {
     if (portal === 'store') {
-      if (global.__DUKAN && global.__DUKAN.state && global.__DUKAN.state.session) {
+      if (global.__DUKAN && global.__DUKAN.state) {
+        if (!global.__DUKAN.state.session) return null;
         const ctx = global.__DUKAN;
         const id = ctx.sid ? String(ctx.sid() || '').trim() : '';
         if (!id) return null;
@@ -42,32 +43,29 @@
           routeLabel: 'Admin paneline canlı bildirim olarak düşer'
         };
       }
-      if (global.SARGA_BRIDGE && typeof global.SARGA_BRIDGE.getStoreSession === 'function') {
-        const ses = global.SARGA_BRIDGE.getStoreSession();
-        if (ses && ses.storeId) {
-          return {
-            id: String(ses.storeId),
-            name: String(ses.name || ses.storeId),
-            role: 'store',
-            enabledKey: 'store',
-            tagLabel: 'İşletme',
-            subLabel: 'Sarga Merkez · Canlı destek hattı',
-            routeLabel: 'Admin paneline canlı bildirim olarak düşer'
-          };
-        }
+      // Fallback only if __DUKAN is not mounted; strictly require active sm_partner_session
+      let ses = null;
+      try { ses = JSON.parse(localStorage.getItem('sm_partner_session') || 'null'); } catch {}
+      if (ses && ses.storeId) {
+        return {
+          id: String(ses.storeId),
+          name: String(ses.name || ses.storeId),
+          role: 'store',
+          enabledKey: 'store',
+          tagLabel: 'İşletme',
+          subLabel: 'Sarga Merkez · Canlı destek hattı',
+          routeLabel: 'Admin paneline canlı bildirim olarak düşer'
+        };
       }
       return null;
     }
 
-    // Courier portal identity (matches Kurye.html sm_kurye_prof_v4 & SARGA_BRIDGE)
+    // Courier portal identity (strictly require authenticated courier session)
     let prof = null;
     try {
       prof = JSON.parse(localStorage.getItem('sm_kurye_prof_v4') || 'null');
     } catch {}
-    if ((!prof || !prof.name) && global.SARGA_BRIDGE && typeof global.SARGA_BRIDGE.getCourierSession === 'function') {
-      prof = global.SARGA_BRIDGE.getCourierSession();
-    }
-    if (!prof || (!prof.id && !prof.phone && !prof.name)) return null;
+    if (!prof || prof.authOk !== true || !prof.name || !prof.phone) return null;
     const id = String(prof.id || prof.phone || prof.name).trim();
     const name = String(prof.name || id).trim();
     return {
@@ -335,9 +333,25 @@
     }
   }
 
+  let lastUnread = 0;
+  let lastChannelOn = true;
+
+  function emitChatStatus(portal, unread, channelOn, authenticated) {
+    lastUnread = unread;
+    lastChannelOn = channelOn;
+    try {
+      window.dispatchEvent(new CustomEvent('sarga:chat-updated', {
+        detail: { portal, unread, channelOn, authenticated }
+      }));
+    } catch {}
+  }
+
   function removeWidgets() {
+    state.open = false;
+    state.lastSig = '';
     document.getElementById('spcFab')?.remove();
     document.getElementById('spcModal')?.remove();
+    emitChatStatus(detectPortal(), 0, false, false);
   }
 
   function render(force) {
@@ -360,27 +374,34 @@
     mergedMsgs.sort((a, b) => Number(a.ts || 0) - Number(b.ts || 0));
 
     const sig = [portal, ident.id, ident.name, state.open ? '1' : '0', channelOn ? '1' : '0', unread, mergedMsgs.length, mergedMsgs[mergedMsgs.length - 1]?.ts || 0].join('|');
-    if (!force && sig === state.lastSig && document.getElementById('spcFab')) return;
+    const needsFab = portal === 'courier';
+    if (!force && sig === state.lastSig && (!needsFab || document.getElementById('spcFab'))) return;
     state.lastSig = sig;
+    emitChatStatus(portal, unread, channelOn, true);
 
-    let fab = document.getElementById('spcFab');
-    if (!fab) {
-      fab = document.createElement('button');
-      fab.id = 'spcFab';
-      fab.type = 'button';
-      document.body.appendChild(fab);
-      fab.addEventListener('click', () => {
-        state.open = true;
-        markSeen(getIdentity(detectPortal()));
-        render(true);
-        setTimeout(() => document.getElementById('spcInput')?.focus(), 50);
-      });
+    if (portal === 'store') {
+      // Dükkan panelinde sağ altta yüzen buton gösterilmez; sohbet panel içindeki üst menü ve Destek sekmesinden açılır.
+      document.getElementById('spcFab')?.remove();
+    } else {
+      let fab = document.getElementById('spcFab');
+      if (!fab) {
+        fab = document.createElement('button');
+        fab.id = 'spcFab';
+        fab.type = 'button';
+        document.body.appendChild(fab);
+        fab.addEventListener('click', () => {
+          state.open = true;
+          markSeen(getIdentity(detectPortal()));
+          render(true);
+          setTimeout(() => document.getElementById('spcInput')?.focus(), 50);
+        });
+      }
+      fab.className = 'spc-fab is-courier' + (channelOn ? '' : ' is-off');
+      fab.innerHTML =
+        '<span class="spc-fab-dot" aria-hidden="true"></span>' +
+        '<span>Anlık Mesajlaşma</span>' +
+        (unread > 0 ? '<span class="spc-badge">' + unread + '</span>' : '');
     }
-    fab.className = 'spc-fab' + (portal === 'courier' ? ' is-courier' : '') + (channelOn ? '' : ' is-off');
-    fab.innerHTML =
-      '<span class="spc-fab-dot" aria-hidden="true"></span>' +
-      '<span>Anlık Mesajlaşma</span>' +
-      (unread > 0 ? '<span class="spc-badge">' + unread + '</span>' : '');
 
     let modal = document.getElementById('spcModal');
     if (!modal) {
@@ -485,6 +506,35 @@
       render(false);
     }
   });
+
+  global.SARGA_PANEL_CHAT = {
+    open() {
+      const ident = getIdentity(detectPortal());
+      if (!ident) return false;
+      state.open = true;
+      markSeen(ident);
+      render(true);
+      setTimeout(() => document.getElementById('spcInput')?.focus(), 50);
+      return true;
+    },
+    close() {
+      state.open = false;
+      render(true);
+    },
+    toggle() {
+      if (state.open) this.close();
+      else this.open();
+    },
+    refresh() {
+      render(true);
+    },
+    getUnread() {
+      return lastUnread;
+    },
+    isChannelOn() {
+      return lastChannelOn;
+    }
+  };
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', () => render(true), { once: true });
